@@ -108,6 +108,8 @@ button{font:inherit;color:inherit}
 .ncard li:first-child{border-top:0}
 .ncard li::before{content:"";position:absolute;left:2px;top:17px;width:7px;height:7px;border-radius:50%;background:var(--accent)}
 .ncard li b{font-family:var(--sans);font-weight:700}
+.wz summary{font-size:1rem}
+.wz .hint{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--gold-soft);font-size:.95rem}
 .src{display:inline-block;margin-top:8px;font-size:.78rem;color:var(--muted);text-decoration:none}
 a.src{text-decoration:underline;text-decoration-color:var(--line)}
 .fig{margin:10px 0 0;background:var(--sunk);border-radius:12px;overflow:hidden;cursor:zoom-in}
@@ -213,7 +215,7 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
 /* nav */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:20}
 body.sess nav.tabs{display:none}
-nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
 nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 10px;text-decoration:none;color:var(--muted);font-size:.74rem;font-weight:700;position:relative;min-height:56px}
 nav.tabs a svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav.tabs a[aria-current="page"]{color:var(--accent)}
@@ -246,10 +248,12 @@ nav.tabs a[aria-current="page"]{color:var(--accent)}
 <a href="#dzis" data-v="dzis"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>Dziś</a>
 <a href="#tematy" data-v="tematy"><svg viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></svg>Tematy</a>
 <a href="#postepy" data-v="postepy"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>Postępy</a>
+<a href="#wiedza" data-v="wiedza"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>Wiedza</a>
 <a href="#bledy" data-v="bledy"><svg viewBox="0 0 24 24"><path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="9"/></svg>Błędy<span id="bb"></span></a>
 </div></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="cke/data.js"></script>
+<script src="cke/wiedza.js"></script>
 <script>
 const ZR={
 v26:["Vademecum Nowa Era, s. 26",""],v27:["Vademecum Nowa Era, s. 27",""],v28:["Vademecum Nowa Era, s. 28",""],v29:["Vademecum Nowa Era, s. 29",""],v30:["Vademecum Nowa Era, s. 30",""],v31:["Vademecum Nowa Era, s. 31",""],v32:["Vademecum Nowa Era, s. 32",""],v33:["Vademecum Nowa Era, s. 33",""],v34:["Vademecum Nowa Era, s. 34",""],v35:["Vademecum Nowa Era, s. 35",""],v36:["Vademecum Nowa Era, s. 36",""],v37:["Vademecum Nowa Era, s. 37",""],v38:["Vademecum Nowa Era, s. 38",""],v39:["Vademecum Nowa Era, s. 39",""],v40:["Vademecum Nowa Era, s. 40",""],v41:["Vademecum Nowa Era, s. 41",""],v42:["Vademecum Nowa Era, s. 42",""],v43:["Vademecum Nowa Era, s. 43",""],v44:["Vademecum Nowa Era, s. 44",""],v45:["Vademecum Nowa Era, s. 45",""],v14:["Vademecum Nowa Era, s. 14",""],v15:["Vademecum Nowa Era, s. 15",""],v18:["Vademecum Nowa Era, s. 18",""],
@@ -399,7 +403,15 @@ const uid=()=>(sbUser||offU()||{}).id;
 let BOOK={},bookMsg="",bookBusy=false;const BKU={},bkLoading=new Set();
 async function idbDelPrefix(pre){const d=await idb();return new Promise(res=>{const t=d.transaction("ph","readwrite"),st=t.objectStore("ph"),q=st.openCursor();
  q.onsuccess=()=>{const c=q.result;if(!c)return;if(String(c.key).startsWith(pre))c.delete();c.continue()};t.oncomplete=res;t.onerror=res})}
-function applyBook(){for(const k in FISZKI)delete FISZKI[k];for(const k in QUIZ)delete QUIZ[k];for(const t in BOOK){if(BOOK[t].fiszki)FISZKI[t]=BOOK[t].fiszki;if(BOOK[t].quiz)QUIZ[t]=BOOK[t].quiz}}
+/* wiedza do zadań CKE (cke/wiedza.js): sekcja w zadaniu, zakładka Wiedza, fiszki */
+const CKE_W=window.CKE_W||{};
+const wmName=did=>"Wiedza z matury: "+((DZIALY.find(d=>d.id===did)||{}).name||"");
+function addWiedza(){const seen={};
+ for(const z of ZADANIA){const w=CKE_W[z.id];if(!w||!w.f)continue;ZR[z.id]=[z.src,""];
+  for(const [q,a] of w.f){const c=[q,a,z.id];
+   for(const k of [w.t&&TEMATY.some(t=>t.id===w.t)?w.t:"","wm_"+z.dz]){if(!k)continue;const sk=k+"|"+q;if(seen[sk])continue;seen[sk]=1;(FISZKI[k]=FISZKI[k]||[]).push(c)}}}}
+function applyBook(){for(const k in FISZKI)delete FISZKI[k];for(const k in QUIZ)delete QUIZ[k];for(const t in BOOK){if(BOOK[t].fiszki)FISZKI[t]=BOOK[t].fiszki.slice();if(BOOK[t].quiz)QUIZ[t]=BOOK[t].quiz}
+ addWiedza()}
 async function bkClear(){BOOK={};applyBook();for(const k in BKU){URL.revokeObjectURL(BKU[k]);delete BKU[k]}try{await idbDelPrefix("bk:")}catch(e){}}
 async function loadBook(){const id=uid();if(!id)return;
  try{const c=await idbGet("bk:data:"+id);if(c&&!Object.keys(BOOK).length){BOOK=c;applyBook();render()}}catch(e){}
@@ -481,7 +493,7 @@ for(let n=14;n<=80;n++)if(!ZR["v"+n])ZR["v"+n]=["Vademecum Nowa Era, s. "+n,""];
 const srcH=k=>{const z=ZR[k];if(!z)return "";return z[1]?`<a class="src" target="_blank" rel="noopener" href="${z[1]}">Źródło: ${esc(z[0])}</a>`:`<span class="src">Źródło: ${esc(z[0])}</span>`};
 const readyT=()=>TEMATY.filter(t=>(DZIALY.find(d=>d.id===t.dzial)||{}).ready);
 const nextTopic=()=>readyT().find(t=>!S.read[t.id])||null;
-const tName=id=>(TEMATY.find(t=>t.id===id)||{}).name||"";
+const tName=id=>id.startsWith("wm_")?wmName(id.slice(3)):(TEMATY.find(t=>t.id===id)||{}).name||"";
 const tDz=tid=>(TEMATY.find(t=>t.id===tid)||{}).dzial;
 const topicTasks=tid=>ZADANIA.filter(z=>z.topic===tid||(!z.topic&&z.dz===tDz(tid)));
 function cardsOf(tid){return (FISZKI[tid]||[]).map(c=>({id:tid+"_"+hk(c[0]),t:tid,q:c[0],a:c[1],s:c[2]}))}
@@ -626,6 +638,17 @@ const phView=id=>(S.photos[id]||[]).filter(p=>!p.x).map((p,i)=>`<figure class="c
 function ckQ(z,ed){const t=CKE_T[z.tk];return ckBlocks(t.intro,z.tk+":i",ed)+ckBlocks(z.s.pre,z.id+":p",ed)+ckBlocks(z.s.q,z.id+":q",ed)}
 function ckKey(z){return `${ckBlocks(z.s.key,z.id+":k",false)}${z.s.req.length?`<details style="margin-top:6px"><summary class="small muted" style="cursor:pointer">Wymagania z podstawy programowej</summary><p class="small muted" style="margin-top:6px;white-space:pre-line">${esc(z.s.req.join("\n"))}</p></details>`:""}`}
 window.ckHide=k=>{S.notes["hid_"+k]={t:noteTxt("hid_"+k)?"":"1",at:Date.now()};save();render()};
+const wzList=w=>`<ul>${w.w.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${w.h?`<p class="hint">👉 ${esc(w.h)}</p>`:""}`;
+function wzBox(z){const w=CKE_W[z.id];if(!w)return "";return `<details class="ncard wz"><summary>💡 Wiedza do zadania</summary><div class="bd">${wzList(w)}</div></details>`}
+function vWiedza(did){const subs=d=>ZADANIA.filter(z=>z.cke&&z.dz===d&&CKE_W[z.id]);
+ if(!did)return `<div class="stack"><h1>Wiedza z matury</h1><p class="muted">Fakty, które trzeba mieć w głowie, żeby rozwiązać zadania CKE – zebrane ze wszystkich arkuszy, po działach. Z każdego działu są też fiszki.</p>`+
+  DZIALY.filter(d=>subs(d.id).length).map(d=>{const l=subs(d.id),cs=cardsOf("wm_"+d.id),kn=cs.filter(c=>{const r=S.cards[c.id];return r&&r.box>=2}).length;
+   return `<a class="tcard" href="#wiedza/${d.id}">${ring(cs.length?kn/cs.length:0)}<div class="tx"><h3>${esc(d.name)}</h3><p class="small muted">${l.length} zadań · ${kn}/${cs.length} fiszek opanowanych</p></div><span aria-hidden="true">›</span></a>`}).join("")+`</div>`;
+ const d=DZIALY.find(x=>x.id===did);if(!d)return vWiedza();const l=subs(did),cs=cardsOf("wm_"+did);
+ let h=`<button class="back" data-on="location.hash='wiedza'">‹ Wiedza z matury</button><p class="small muted">Wiedza z matury</p><h2>${esc(d.name)}</h2><div class="stack" style="margin-top:14px">
+ <button class="btn block big" data-on="startFc('wm_${did}')">Ćwicz fiszki z tego działu (${cs.length}) ▸</button><p class="small muted">Stuknij zadanie, żeby zobaczyć potrzebną wiedzę.</p><div>`;
+ for(const z of l)h+=`<details class="ncard wz"><summary><span><span class="small muted" style="display:block;font-weight:600">${esc(z.src)}</span>${esc(z.ask.length>140?z.ask.slice(0,140)+"…":z.ask)}</span></summary><div class="bd">${wzList(CKE_W[z.id])}<a class="chip" style="margin-top:10px;text-decoration:none" href="#zad/${z.id}">Otwórz zadanie ›</a></div></details>`;
+ return h+`</div></div>`}
 function vCke(z){const sh=SHEET(z.sh),t=CKE_T[z.tk],open=rv===z.id,r=S.tasks[z.id],ed=edOpen===z.id;
  const edited=Object.keys(S.notes).some(k=>/^(ed|hid)_/.test(k)&&S.notes[k].t&&(k.includes(z.id+":")||k.includes(z.tk+":i")));
  let h=`<button class="back" data-on="location.hash='${backFor(z)}'">‹ Wróć</button><p class="small muted">${esc(sh.name)} · ${esc(sh.f)} · ${z.max} pkt · ${esc((DZIALY.find(d=>d.id===z.dz)||{}).name||"")}</p><h2>Zadanie ${esc(z.n)}</h2>`;
@@ -635,6 +658,7 @@ function vCke(z){const sh=SHEET(z.sh),t=CKE_T[z.tk],open=rv===z.id,r=S.tasks[z.i
  <div class="ck" style="margin-top:10px">${ckQ(z,ed)}${phView(z.id)}</div>
  ${ed?phGrid(z.id):""}
  <div class="row" style="margin-top:12px"><a class="btn ghost" target="_blank" rel="noopener" href="${sh.arkusz}">Arkusz PDF</a><a class="btn ghost" target="_blank" rel="noopener" href="${sh.klucz}">Klucz PDF</a>${sh.online?`<a class="btn ghost" target="_blank" rel="noopener" href="${sh.online}">Online</a>`:""}</div></section>
+ ${wzBox(z)}
  <section class="panel"><h3>Twoja odpowiedź</h3><textarea id="ans" style="margin-top:8px" placeholder="Napisz odpowiedź jak na egzaminie">${esc(S.answers[z.id]||"")}</textarea></section>`;
  if(noteTxt("tq_"+z.id))h+=myBox(z.id);else h+=noteBox(z.id);
  if(!open)h+=`<button class="btn block big" data-on="reveal('${z.id}')">Pokaż klucz CKE</button>`;
@@ -905,6 +929,7 @@ function render(){
  else if(p[0]==="ark"){html=vArk(p[1]);v="tematy"}
  else if(p[0]==="postepy"){html=vPostepy();v="postepy"}
  else if(p[0]==="bledy"){html=vBledy();v="bledy"}
+ else if(p[0]==="wiedza"){html=vWiedza(p[1]);v="wiedza"}
  else html=vDzis();
  $("#app").innerHTML=html;
  document.querySelectorAll("nav.tabs a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
@@ -921,7 +946,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeImg();closeVid
  if(it.k==="card"){if(!it.show&&(e.key===" "||e.key==="Enter")){e.preventDefault();flipC()}else if(it.show&&["1","2","3"].includes(e.key))gradeC(Number(e.key)-1)}
  else if(it.k==="quiz"&&it.opts&&it.chosen==null&&/^[1-4]$/.test(e.key)&&it.opts[e.key-1])ans(Number(e.key)-1)
  else if((it.k==="quiz"&&(it.chosen!=null||it.fin))&&e.key==="Enter")next()});
-loadLocal();render();connect();loadPhotos();if(!sbUser&&offU())loadBook();
+applyBook();loadLocal();render();connect();loadPhotos();if(!sbUser&&offU())loadBook();
 addEventListener("online",()=>{connect();render()});addEventListener("offline",()=>{if(!sbUser)loadBook();render()});
 if(IS_PWA){if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})}
 </script>
