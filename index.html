@@ -682,7 +682,7 @@ function vDz(did){const d=DZIALY.find(x=>x.id===did);if(!d)return vTematy();
  const groups={};list.forEach(z=>{const g=z.cke?SHEET(z.sh).name:"Vademecum i inne";(groups[g]=groups[g]||[]).push(z)});
  if(!list.length)h+=`<section class="panel"><p>Zadania CKE z tego działu pojawią się tu po przejrzeniu kolejnych arkuszy.</p></section>`;
  for(const g in groups){const arr=groups[g],pts=arr.reduce((s,z)=>s+z.max,0),got=arr.reduce((s,z)=>s+((S.tasks[z.id]||{}).score||0),0);
-  h+=`<details class="panel"${Object.keys(groups).length<3?" open":""}><summary style="cursor:pointer"><span class="row between" style="display:inline-flex;width:calc(100% - 20px)"><b>${esc(g)}</b><span class="chip">${got}/${pts} pkt · ${arr.length} zad.</span></span></summary>${arr.map(z=>{const r=S.tasks[z.id];return `<a class="wl" style="display:block;text-decoration:none;color:inherit" href="#zad/${z.id}"><div class="row between"><b>${z.cke?"Zad. "+esc(z.n):esc(z.src)}</b>${r?`<span class="chip ${r.score===z.max?"ok":"bad"}">${r.score}/${z.max}</span>`:`<span class="chip">${z.max} pkt</span>`}</div><p class="small muted" style="margin-top:2px">${esc(askOf(z).slice(0,110))}${askOf(z).length>110?"…":""}</p></a>`}).join("")}</details>`}
+  h+=`<details class="panel" data-k="g:${esc(g)}"${Object.keys(groups).length<3?" open":""}><summary style="cursor:pointer"><span class="row between" style="display:inline-flex;width:calc(100% - 20px)"><b>${esc(g)}</b><span class="chip">${got}/${pts} pkt · ${arr.length} zad.</span></span></summary>${arr.map(z=>{const r=S.tasks[z.id];return `<a class="wl" style="display:block;text-decoration:none;color:inherit" href="#zad/${z.id}"><div class="row between"><b>${z.cke?"Zad. "+esc(z.n):esc(z.src)}</b>${r?`<span class="chip ${r.score===z.max?"ok":"bad"}">${r.score}/${z.max}</span>`:`<span class="chip">${z.max} pkt</span>`}</div><p class="small muted" style="margin-top:2px">${esc(askOf(z).slice(0,110))}${askOf(z).length>110?"…":""}</p></a>`}).join("")}</details>`}
  return h+`</div>`}
 /* ---------- moje materiały: treść + zdjęcia ---------- */
 function myBox(id){const t=noteTxt("tq_"+id),ph=(S.photos[id]||[]).filter(p=>!p.x);
@@ -931,10 +931,19 @@ function render(){
  else if(p[0]==="bledy"){html=vBledy();v="bledy"}
  else if(p[0]==="wiedza"){html=vWiedza(p[1]);v="wiedza"}
  else html=vDzis();
- $("#app").innerHTML=html;
+ $("#app").innerHTML=html;openRestore();
  document.querySelectorAll("nav.tabs a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
  const e=errCount();$("#bb").innerHTML=e?`<span class="badge">${e}</span>`:"";
 }
+/* rozwinięte sekcje zostają rozwinięte po powrocie na stronę; płynne zwijanie i rozwijanie */
+const OPEN={};const dKey=(d,i)=>(location.hash||"#dzis")+"|"+(d.dataset.k||"i"+i);
+function openRestore(){document.querySelectorAll("#app details").forEach((d,i)=>{const k=dKey(d,i);if(k in OPEN)d.open=OPEN[k]})}
+document.addEventListener("toggle",e=>{const d=e.target;if(d.tagName!=="DETAILS"||!d.closest("#app"))return;const i=[...document.querySelectorAll("#app details")].indexOf(d);OPEN[dKey(d,i)]=d.open},true);
+document.addEventListener("click",e=>{const sm=e.target.closest("summary");if(!sm||e.target.closest("a,button,input,textarea"))return;const d=sm.parentElement;
+ if(d.tagName!=="DETAILS"||matchMedia("(prefers-reduced-motion: reduce)").matches||!d.animate)return;e.preventDefault();
+ const h0=d.offsetHeight,opening=d._an?d._closing:!d.open;if(d._an)d._an.cancel();d._closing=!opening;d.open=true;const h1=opening?d.offsetHeight:(d.open=false,d.offsetHeight);d.open=true;
+ d.style.overflow="hidden";const an=d._an=d.animate([{height:h0+"px"},{height:h1+"px"}],{duration:opening?260:200,easing:"cubic-bezier(.2,.7,.2,1)"});
+ an.onfinish=()=>{d._an=null;d.style.overflow="";if(!opening)d.open=false};an.oncancel=()=>{d._an=null;d.style.overflow=""}});
 window.addEventListener("hashchange",e=>{closeVid();const o=decodeURIComponent((new URL(e.oldURL).hash||"#dzis").slice(1)),n=decodeURIComponent((location.hash||"#dzis").slice(1));
  SCR[o]=window.scrollY;if(n.startsWith("zad/")&&!o.startsWith("zad/"))zFrom=o;if(!n.startsWith("zad/"))rv=null;render();
  if(!n.startsWith("sesja"))window.scrollTo(0,o.startsWith("zad/")&&!n.startsWith("zad/")?SCR[n]||0:0)});
