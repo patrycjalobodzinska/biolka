@@ -398,7 +398,7 @@ window.sbLogin=async()=>{if(!sb){sbMsg="Brak połączenia z internetem.";render(
  render()};
 window.sbOut=async()=>{try{localStorage.removeItem("bio61-last");localStorage.removeItem("bio61-off")}catch(e){}if(sb)await sb.auth.signOut();sbUser=null;dbRef=null;mode="local";bkClear();render()};
 /* ---------- podręcznik: prywatne treści tylko po zalogowaniu (tabela book + bucket photos/<uid>/book) ---------- */
-const offU=()=>{if(navigator.onLine&&window.supabase)return null;try{return JSON.parse(localStorage.getItem("bio61-last"))}catch(e){return null}};
+const offU=()=>{if(navigator.onLine&&window.supabase&&(sbReady||!localStorage.getItem("bio61-auth")))return null;try{return JSON.parse(localStorage.getItem("bio61-last"))}catch(e){return null}};
 const uid=()=>(sbUser||offU()||{}).id;
 let BOOK={},bookMsg="",bookBusy=false;const BKU={},bkLoading=new Set();
 async function idbDelPrefix(pre){const d=await idb();return new Promise(res=>{const t=d.transaction("ph","readwrite"),st=t.objectStore("ph"),q=st.openCursor();
