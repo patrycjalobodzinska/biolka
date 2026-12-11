@@ -257,7 +257,14 @@ nav.tabs a[aria-current="page"]{color:var(--accent)}
 .stk-c .sw-y{background:var(--n-y)}.stk-c .sw-p{background:var(--n-p)}.stk-c .sw-b{background:var(--n-b)}.stk-c .sw-g{background:var(--n-g)}
 .stk-x{border:0;background:none;color:inherit;font:inherit;font-size:1.15rem;line-height:1;width:28px;height:28px;border-radius:7px;cursor:pointer;opacity:.55}
 .stk-x:hover{opacity:1;background:rgba(127,127,127,.18)}
-.stk textarea{flex:1;min-height:0;border:0;background:none;resize:none;padding:2px 12px 14px;font:inherit;font-size:.93rem;line-height:1.42;color:inherit;outline:none}
+.stk-b{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column}
+.stk-ims{display:flex;flex-direction:column;gap:6px;padding:0 10px}.stk-ims:empty{display:none}
+.stk-im{position:relative;border-radius:6px;overflow:hidden;background:rgba(127,127,127,.12)}
+.stk-im img{display:block;width:100%;height:auto;cursor:zoom-in}
+.stk-im button{position:absolute;top:4px;right:4px;width:24px;height:24px;border:0;border-radius:6px;background:rgba(0,0,0,.55);color:#fff;font:inherit;font-size:.95rem;line-height:1;cursor:pointer;opacity:0;transition:opacity .15s}
+.stk-im:hover button,.stk-im button:focus-visible{opacity:1}
+.stk.drop{outline:2px dashed var(--accent);outline-offset:-4px}
+.stk textarea{flex:1 0 60px;min-height:60px;border:0;background:none;resize:none;padding:2px 12px 14px;font:inherit;font-size:.93rem;line-height:1.42;color:inherit;outline:none}
 .stk textarea::placeholder{color:inherit;opacity:.45}
 .stk-r{position:absolute;right:0;bottom:0;width:18px;height:18px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 55%,rgba(127,127,127,.4) 55%)}
 #stkAdd{position:fixed;top:16px;right:16px;z-index:30;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:9px 14px;font:inherit;font-weight:700;font-size:.88rem;cursor:pointer;box-shadow:var(--shadow)}
@@ -987,16 +994,19 @@ function stkDraw(){const L=$("#stk"),on=stkMQ.matches;L.hidden=!on;$("#stkAdd").
  L.querySelectorAll(".stk").forEach(el=>{const n=S.stk[el.dataset.id];if(!n||n.del)el.remove()});
  for(const id in S.stk){const n=S.stk[id];if(n.del)continue;let el=L.querySelector(`.stk[data-id="${id}"]`);
   if(!el){el=document.createElement("div");el.className="stk";el.dataset.id=id;
-   el.innerHTML=`<div class="stk-h"><span class="stk-c">${STK_C.map(c=>`<button class="sw-${c}" data-c="${c}" aria-label="Zmień kolor"></button>`).join("")}</span><button class="stk-x" aria-label="Usuń karteczkę">×</button></div><textarea placeholder="Notatka…" aria-label="Karteczka"></textarea><div class="stk-r" aria-hidden="true"></div>`;L.appendChild(el)}
+   el.innerHTML=`<div class="stk-h"><span class="stk-c">${STK_C.map(c=>`<button class="sw-${c}" data-c="${c}" aria-label="Zmień kolor"></button>`).join("")}</span><button class="stk-x" aria-label="Usuń karteczkę">×</button></div><div class="stk-b"><div class="stk-ims"></div><textarea placeholder="Notatka… (Ctrl+V wkleja zrzut ekranu)" aria-label="Karteczka"></textarea></div><div class="stk-r" aria-hidden="true"></div>`;L.appendChild(el)}
+  const ims=(S.photos["stk:"+id]||[]).map((p,i)=>[p,i]).filter(([p])=>!p.x),sig=ims.map(([p])=>p.a+(PH[p.a]?1:0)).join(",");
+  if(el.dataset.sig!==sig){el.dataset.sig=sig;el.querySelector(".stk-ims").innerHTML=ims.map(([p,i])=>`<div class="stk-im"><img src="${esc(phUrl(p))}" alt="Zrzut ${i+1}" data-im="${i}"><button data-imx="${i}" aria-label="Usuń zdjęcie">×</button></div>`).join("")}
   if(stkDrag&&stkDrag.el===el)continue;el.dataset.c=n.c||"y";stkPos(el,n);
   const ta=el.querySelector("textarea");if(document.activeElement!==ta&&ta.value!==(n.t||""))ta.value=n.t||""}}
 window.stkAdd=()=>{const live=Object.values(S.stk).filter(n=>!n.del),k=live.length,s=live.filter(n=>n.s==="l").length>live.filter(n=>n.s==="r").length?"r":"l";
  const id="k"+Date.now().toString(36);S.stk[id]={s,x:24+(k%4)*18,y:76+(k%6)*28,w:240,h:200,c:STK_C[k%4],t:"",at:Date.now()};save();stkDraw();
  const ta=$(`#stk .stk[data-id="${id}"] textarea`);if(ta)ta.focus()};
 $("#stk").addEventListener("input",e=>{const el=e.target.closest(".stk");if(!el||e.target.tagName!=="TEXTAREA")return;const n=S.stk[el.dataset.id];n.t=e.target.value;n.at=Date.now();save()});
-$("#stk").addEventListener("click",e=>{const el=e.target.closest(".stk"),b=e.target.closest("button");if(!el||!b)return;const id=el.dataset.id,n=S.stk[id];
- if(b.dataset.c){n.c=b.dataset.c;n.at=Date.now()}
- else if(b.classList.contains("stk-x")){if((n.t||"").trim()&&!confirm("Usunąć tę karteczkę?"))return;S.stk[id]={del:1,at:Date.now()}}
+$("#stk").addEventListener("click",e=>{const el=e.target.closest(".stk"),im=e.target.closest("img[data-im]");if(el&&im){openImg(im.src);return}const b=e.target.closest("button");if(!el||!b)return;const id=el.dataset.id,n=S.stk[id];
+ if(b.dataset.imx!=null){const p=(S.photos["stk:"+id]||[])[+b.dataset.imx];if(!p)return;p.x=1;p.at=Date.now();if(p.s&&sb)sb.storage.from("photos").remove([p.s]).catch(()=>{});if(p.a.startsWith("idb:"))idbDel(p.a)}
+ else if(b.dataset.c){n.c=b.dataset.c;n.at=Date.now()}
+ else if(b.classList.contains("stk-x")){const ph=(S.photos["stk:"+id]||[]).filter(p=>!p.x);if(((n.t||"").trim()||ph.length)&&!confirm("Usunąć tę karteczkę?"))return;S.stk[id]={del:1,at:Date.now()};for(const p of ph){p.x=1;p.at=Date.now();if(p.s&&sb)sb.storage.from("photos").remove([p.s]).catch(()=>{});if(p.a.startsWith("idb:"))idbDel(p.a)}}
  save();stkDraw()});
 $("#stk").addEventListener("pointerdown",e=>{const el=e.target.closest(".stk");if(!el||e.button!==0)return;const rs=e.target.closest(".stk-r");
  if(!rs&&(!e.target.closest(".stk-h")||e.target.closest("button")))return;e.preventDefault();
@@ -1009,6 +1019,19 @@ function stkDrop(){const d=stkDrag;if(!d)return;stkDrag=null;d.el.classList.remo
  const s=r.left+r.width/2<innerWidth/2?"l":"r";Object.assign(n,{s,x:Math.round(s==="l"?r.left:innerWidth-r.right),y:Math.round(r.top),w:Math.round(r.width),h:Math.round(r.height),at:Date.now()});save()}
 $("#stk").addEventListener("pointerup",stkDrop);$("#stk").addEventListener("pointercancel",stkDrop);
 addEventListener("resize",stkDraw);stkMQ.addEventListener("change",stkDraw);
+/* zrzuty ekranu w karteczkach: Ctrl+V w karteczce (albo gdziekolwiek poza polem tekstowym – wtedy powstaje nowa karteczka) i przeciąganie plików */
+async function stkImg(id,files){if(!IS_PWA)return;const n=S.stk[id];
+ for(const f of files){try{const blob=await shrink(f);const k="idb:"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await idbPut(k,blob);PH[k]=URL.createObjectURL(blob);
+  const np={a:k,u:"",at:Date.now()};(S.photos["stk:"+id]=S.photos["stk:"+id]||[]).push(np);
+  if(n&&n.h<300){n.h=Math.min(560,n.h+220);n.at=Date.now()}save();stkDraw();sbPhoto(np).catch(()=>{})}catch(e){}}}
+const clipImgs=e=>[...((e.clipboardData||e.dataTransfer||{}).items||[])].filter(i=>i.kind==="file"&&i.type.startsWith("image/")).map(i=>i.getAsFile()).filter(Boolean);
+document.addEventListener("paste",e=>{if(!stkMQ.matches||document.body.classList.contains("gate"))return;const fs=clipImgs(e);if(!fs.length)return;
+ const el=e.target.closest&&e.target.closest("#stk .stk");let id=el&&el.dataset.id;
+ if(!id){if(e.target.closest&&e.target.closest("input,textarea,[contenteditable]"))return;stkAdd();id=Object.keys(S.stk).pop();const n=S.stk[id];n.w=320;n.h=300}
+ e.preventDefault();stkImg(id,fs)});
+$("#stk").addEventListener("dragover",e=>{const el=e.target.closest(".stk");if(!el||![...e.dataTransfer.types].includes("Files"))return;e.preventDefault();el.classList.add("drop")});
+$("#stk").addEventListener("dragleave",e=>{const el=e.target.closest(".stk");if(el&&!el.contains(e.relatedTarget))el.classList.remove("drop")});
+$("#stk").addEventListener("drop",e=>{const el=e.target.closest(".stk");if(!el)return;e.preventDefault();el.classList.remove("drop");const fs=[...e.dataTransfer.files].filter(f=>f.type.startsWith("image/"));if(fs.length)stkImg(el.dataset.id,fs)});
 /* rozwinięte sekcje zostają rozwinięte po powrocie na stronę; płynne zwijanie i rozwijanie */
 const OPEN={};const dKey=(d,i)=>(location.hash||"#dzis")+"|"+(d.dataset.k||"i"+i);
 function openRestore(){document.querySelectorAll("#app details").forEach((d,i)=>{const k=dKey(d,i);if(k in OPEN)d.open=OPEN[k]})}
