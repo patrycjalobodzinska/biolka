@@ -207,6 +207,11 @@ body.gate nav.tabs{display:none}
 .combo{font-weight:800;color:var(--gold);font-size:.9rem;min-width:44px;text-align:right}
 .sumbig{font-size:3.2rem;font-weight:800;line-height:1}
 .wl{padding:10px 0;border-top:1px solid var(--line)}
+.wrow{display:flex;align-items:flex-start;gap:4px;border-top:1px solid var(--line)}
+.wrow .wl{flex:1;min-width:0;border-top:0}
+.wrow.done .wl{opacity:.55}
+.dchk{display:flex;align-items:center;justify-content:center;width:40px;min-height:44px;margin-left:-8px;cursor:pointer;flex:none}
+.dchk input{width:20px;height:20px;accent-color:var(--ok);cursor:pointer;margin:0}
 /* task */
 textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;background:var(--bg);color:var(--ink)}
 .crit{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
@@ -382,12 +387,13 @@ const hk=q=>{let h=5381;for(let i=0;i<q.length;i++)h=((h<<5)+h+q.charCodeAt(i))|
 const plural=(n,a,b,c)=>n===1?a:(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?b:c;
 
 let S=norm({});let mode="local",dbRef=null,saveT=null;
-function norm(d){d=d||{};return {cards:d.cards||{},read:d.read||{},tasks:d.tasks||{},errors:d.errors||{},answers:d.answers||{},quiz:d.quiz||{},log:d.log||{},notes:d.notes||{},photos:d.photos||{},my:d.my||{},stk:d.stk||{}}}
+function norm(d){d=d||{};return {cards:d.cards||{},read:d.read||{},tasks:d.tasks||{},errors:d.errors||{},answers:d.answers||{},quiz:d.quiz||{},log:d.log||{},notes:d.notes||{},photos:d.photos||{},my:d.my||{},stk:d.stk||{},done:d.done||{}}}
 function loadLocal(){try{const r=localStorage.getItem("bio61");if(r)S=norm(JSON.parse(r))}catch(e){}}
 function merge(a,b){const o=norm(JSON.parse(JSON.stringify(a)));b=norm(b);
  Object.assign(o.read,b.read);Object.assign(o.answers,b.answers,a.answers||{});
  for(const k in b.photos){const cur=o.photos[k]=o.photos[k]||[];for(const p of b.photos[k]||[]){const q=cur.find(x=>x.a===p.a);if(!q)cur.push(Object.assign({},p));else{if(p.x)q.x=1;if(p.s&&!q.s)q.s=p.s}}}
  for(const k in b.my){const x=o.my[k],y=b.my[k];if(!x||(y.at||0)>(x.at||0))o.my[k]=y}
+ for(const k in b.done){const x=o.done[k],y=b.done[k];if(!x||(y.at||0)>(x.at||0))o.done[k]=y}
  for(const k in b.stk){const x=o.stk[k],y=b.stk[k];if(!x||(y.at||0)>(x.at||0))o.stk[k]=y}
  for(const k in b.notes){const x=o.notes[k],y=b.notes[k];if(!x||(y.at||0)>(x.at||0))o.notes[k]=y}
  for(const k in b.cards){const x=o.cards[k],y=b.cards[k];if(!x||(y.due||0)>(x.due||0))o.cards[k]=y}
@@ -708,6 +714,10 @@ const FORMS=[["f23","Formuła 2023"],["f15","Formuła 2015"],["f05","Stara formu
 const pozaChip=z=>z.s&&z.s.poza?`<span class="chip gold" title="${esc(z.s.poza)}">poza obecną podstawą</span>`:"";
 function arkList(){return `<div class="dzh"><h3>Arkusze CKE</h3></div><p class="small muted" style="margin-bottom:8px">Treść i klucz 1:1 z arkuszy. Każde zadanie jest też przypisane do działu powyżej. Starsze formuły mają zadania oznaczone „poza obecną podstawą”, jeśli dotyczą rzeczy, których nie ma już na maturze.</p>`+FORMS.map(([fk,fn])=>{const shs=CKE_SHEETS.filter(sh=>formOf(sh)===fk);if(!shs.length)return "";return `<details class="panel" data-k="f:${fk}"${fk==="f23"?" open":""}><summary style="cursor:pointer"><b>${fn}</b> <span class="small muted">· ${shs.length} ${plural(shs.length,"arkusz","arkusze","arkuszy")}</span></summary>`+shs.map(sh=>{const l=ZADANIA.filter(z=>z.sh===sh.key),d=l.filter(z=>S.tasks[z.id]).length;return `<a class="btn block ghost" style="margin:6px 0;justify-content:space-between" href="#ark/${sh.key}"><span>${esc(sh.name)} <span class="small muted">· ${esc(sh.f)}</span></span><span class="small muted" style="white-space:nowrap">${d}/${l.length} ›</span></a>`}).join("")+`</details>`}).join("")}
 window.scoreCke=(id,n)=>{const a=$("#ans");if(a){S.answers[id]=a.value}setScore(id,n);rv=null;render();window.scrollTo(0,0)};
+const isDone=z=>!!(S.done[z.id]&&S.done[z.id].v);
+document.addEventListener("change",e=>{const c=e.target.closest("input[data-done]");if(!c)return;const id=c.dataset.done;S.done[id]={v:c.checked?1:0,at:Date.now()};save();
+ const row=c.closest(".wrow");row.classList.toggle("done",c.checked);const g=row.dataset.g,el=[...document.querySelectorAll("[data-dc]")].find(x=>x.dataset.dc===g);
+ if(el)el.textContent=[...row.parentNode.querySelectorAll("input[data-done]")].filter(x=>x.checked).length});
 function vDz(did){const d=DZIALY.find(x=>x.id===did);if(!d)return vTematy();
  const list=ZADANIA.filter(z=>dzOf(z)===did),mine=Object.entries(S.my).filter(([k,v])=>v.dz===did&&!v.del);
  let h=`<button class="back" data-on="location.hash='tematy'">‹ Tematy</button><p class="small muted">Zadania maturalne z działu</p><h2>${esc(d.name)}</h2><div class="stack" style="margin-top:14px">`;
@@ -716,7 +726,7 @@ function vDz(did){const d=DZIALY.find(x=>x.id===did);if(!d)return vTematy();
  const groups={};list.forEach(z=>{const g=z.cke?SHEET(z.sh).name:"Vademecum i inne";(groups[g]=groups[g]||[]).push(z)});
  if(!list.length)h+=`<section class="panel"><p>Zadania CKE z tego działu pojawią się tu po przejrzeniu kolejnych arkuszy.</p></section>`;
  for(const g in groups){const arr=groups[g],pts=arr.reduce((s,z)=>s+z.max,0),got=arr.reduce((s,z)=>s+((S.tasks[z.id]||{}).score||0),0);
-  h+=`<details class="panel" data-k="g:${esc(g)}"${Object.keys(groups).length<3?" open":""}><summary style="cursor:pointer"><span class="row between" style="display:inline-flex;width:calc(100% - 20px)"><b>${esc(g)}</b><span class="chip">${got}/${pts} pkt · ${arr.length} zad.</span></span></summary>${arr.map(z=>{const r=S.tasks[z.id];return `<a class="wl" style="display:block;text-decoration:none;color:inherit" href="#zad/${z.id}"><div class="row between"><b>${z.cke?"Zad. "+esc(z.n):esc(z.src)}</b>${pozaChip(z)}${r?`<span class="chip ${r.score===z.max?"ok":"bad"}">${r.score}/${z.max}</span>`:`<span class="chip">${z.max} pkt</span>`}</div><p class="small muted" style="margin-top:2px">${esc(askOf(z).slice(0,110))}${askOf(z).length>110?"…":""}</p></a>`}).join("")}</details>`}
+  h+=`<details class="panel" data-k="g:${esc(g)}"${Object.keys(groups).length<3?" open":""}><summary style="cursor:pointer"><span class="row between" style="display:inline-flex;width:calc(100% - 20px)"><b>${esc(g)}</b><span class="chip"><span><span data-dc="${esc(g)}">${arr.filter(isDone).length}</span>/${arr.length} przerobione · ${got}/${pts} pkt</span></span></span></summary>${arr.map(z=>{const r=S.tasks[z.id];return `<div class="wrow${isDone(z)?" done":""}" data-g="${esc(g)}"><label class="dchk"><input type="checkbox" data-done="${z.id}"${isDone(z)?" checked":""} aria-label="Przerobione: ${z.cke?"zad. "+esc(z.n):esc(z.src)}"></label><a class="wl" style="display:block;text-decoration:none;color:inherit" href="#zad/${z.id}"><div class="row between"><b>${z.cke?"Zad. "+esc(z.n):esc(z.src)}</b>${pozaChip(z)}${r?`<span class="chip ${r.score===z.max?"ok":"bad"}">${r.score}/${z.max}</span>`:`<span class="chip">${z.max} pkt</span>`}</div><p class="small muted" style="margin-top:2px">${esc(askOf(z).slice(0,110))}${askOf(z).length>110?"…":""}</p></a></div>`}).join("")}</details>`}
  return h+`</div>`}
 /* ---------- moje materiały: treść + zdjęcia ---------- */
 function myBox(id){const t=noteTxt("tq_"+id),ph=(S.photos[id]||[]).filter(p=>!p.x);
