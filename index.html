@@ -990,17 +990,23 @@ function render(){
 const STK_C=["y","p","b","g"],stkMQ=matchMedia("(min-width:1000px) and (pointer:fine)");let stkDrag=null;
 function stkPos(el,n){const W=innerWidth,H=innerHeight,w=Math.min(n.w,W-16),h=Math.min(n.h,H-16),l=n.s==="r"?W-n.x-n.w:n.x;
  Object.assign(el.style,{left:Math.max(8,Math.min(l,W-w-8))+"px",top:Math.max(8,Math.min(n.y,H-h-8))+"px",width:w+"px",height:h+"px"})}
+/* karteczka należy do ekranu, na którym ją dodano: do zadania (wszystkie jego podpunkty), tematu, działu albo arkusza; stare karteczki bez ekranu są na „Dziś” */
+function stkKey(){const p=decodeURIComponent((location.hash||"#dzis").slice(1)).split("/");
+ if(p[0]==="zad"){const z=ZADANIA.find(x=>x.id===p[1]);return "zad:"+(z&&z.tk?z.tk:p[1])}
+ if(p[0]==="t")return "t:"+p[1];return p[1]?p[0]+":"+p[1]:p[0]||"dzis"}
+const stkHere=n=>!n.del&&(n.pg||"dzis")===stkKey();
 function stkDraw(){const L=$("#stk"),on=stkMQ.matches;L.hidden=!on;$("#stkAdd").hidden=!on;if(!on)return;
- L.querySelectorAll(".stk").forEach(el=>{const n=S.stk[el.dataset.id];if(!n||n.del)el.remove()});
- for(const id in S.stk){const n=S.stk[id];if(n.del)continue;let el=L.querySelector(`.stk[data-id="${id}"]`);
+ $("#stkAdd").textContent=location.hash.startsWith("#zad/")?"+ Karteczka do zadania":"+ Karteczka";
+ L.querySelectorAll(".stk").forEach(el=>{const n=S.stk[el.dataset.id];if(!n||!stkHere(n))el.remove()});
+ for(const id in S.stk){const n=S.stk[id];if(!stkHere(n))continue;let el=L.querySelector(`.stk[data-id="${id}"]`);
   if(!el){el=document.createElement("div");el.className="stk";el.dataset.id=id;
    el.innerHTML=`<div class="stk-h"><span class="stk-c">${STK_C.map(c=>`<button class="sw-${c}" data-c="${c}" aria-label="Zmień kolor"></button>`).join("")}</span><button class="stk-x" aria-label="Usuń karteczkę">×</button></div><div class="stk-b"><div class="stk-ims"></div><textarea placeholder="Notatka… (Ctrl+V wkleja zrzut ekranu)" aria-label="Karteczka"></textarea></div><div class="stk-r" aria-hidden="true"></div>`;L.appendChild(el)}
   const ims=(S.photos["stk:"+id]||[]).map((p,i)=>[p,i]).filter(([p])=>!p.x),sig=ims.map(([p])=>p.a+(PH[p.a]?1:0)).join(",");
   if(el.dataset.sig!==sig){el.dataset.sig=sig;el.querySelector(".stk-ims").innerHTML=ims.map(([p,i])=>`<div class="stk-im"><img src="${esc(phUrl(p))}" alt="Zrzut ${i+1}" data-im="${i}"><button data-imx="${i}" aria-label="Usuń zdjęcie">×</button></div>`).join("")}
   if(stkDrag&&stkDrag.el===el)continue;el.dataset.c=n.c||"y";stkPos(el,n);
   const ta=el.querySelector("textarea");if(document.activeElement!==ta&&ta.value!==(n.t||""))ta.value=n.t||""}}
-window.stkAdd=()=>{const live=Object.values(S.stk).filter(n=>!n.del),k=live.length,s=live.filter(n=>n.s==="l").length>live.filter(n=>n.s==="r").length?"r":"l";
- const id="k"+Date.now().toString(36);S.stk[id]={s,x:24+(k%4)*18,y:76+(k%6)*28,w:240,h:200,c:STK_C[k%4],t:"",at:Date.now()};save();stkDraw();
+window.stkAdd=()=>{const live=Object.values(S.stk).filter(stkHere),k=live.length,s=live.filter(n=>n.s==="l").length>live.filter(n=>n.s==="r").length?"r":"l";
+ const id="k"+Date.now().toString(36);S.stk[id]={pg:stkKey(),s,x:24+(k%4)*18,y:76+(k%6)*28,w:240,h:200,c:STK_C[k%4],t:"",at:Date.now()};save();stkDraw();
  const ta=$(`#stk .stk[data-id="${id}"] textarea`);if(ta)ta.focus()};
 $("#stk").addEventListener("input",e=>{const el=e.target.closest(".stk");if(!el||e.target.tagName!=="TEXTAREA")return;const n=S.stk[el.dataset.id];n.t=e.target.value;n.at=Date.now();save()});
 $("#stk").addEventListener("click",e=>{const el=e.target.closest(".stk"),im=e.target.closest("img[data-im]");if(el&&im){openImg(im.src);return}const b=e.target.closest("button");if(!el||!b)return;const id=el.dataset.id,n=S.stk[id];
