@@ -636,8 +636,9 @@ function vTemat(tid,tab){
   if(rest.length)h+=`<details class="ncard"><summary>Pozostałe ryciny (${rest.length})</summary><div class="bd">${rest.map(figH).join("")}</div></details>`;
   h+=`</div><section class="panel"><h3>Moje zdjęcia i dopiski do tematu</h3>${noteBox("nx_"+tid)}${phGrid("note_"+tid)}</section>`}
  if(tab==="quiz")h+=quizPanel([tid],"t:"+tid);
- if(tab==="fiszki"){const cs=cardsOf(tid);
-  h+=`<button class="btn block big" data-on="startFc('${tid}')">Ćwicz tylko fiszki (${cs.length}) ▸</button><p class="small muted">Stuknij pytanie, żeby zobaczyć odpowiedź. Kropka: zielona – umiesz, żółta – w trakcie, szara – nowa.</p><div>`+cs.map(c=>{const r=S.cards[c.id],col=r?(r.box>=2?"var(--ok)":"var(--gold)"):"var(--line)";return `<details class="ncard"><summary><span style="display:flex;gap:10px;align-items:flex-start"><i style="width:10px;height:10px;border-radius:50%;background:${col};flex:none;margin-top:7px"></i><span>${esc(c.q)}</span></span></summary><div class="bd"><p style="font-family:var(--serif);font-size:1.05rem">${esc(c.a)}</p>${srcH(c.s)}</div></details>`}).join("")+`</div>`}
+ if(tab==="fiszki"){const all=cardsOf(tid),nw=all.filter(isWz).length,cs=all.filter(fcF);
+  if(nw&&nw<all.length)h+=`<div class="seg" role="group" aria-label="Które fiszki" style="margin-bottom:10px">${[["all","Wszystkie",all.length],["bk","Podręcznik",all.length-nw],["wz","Z zadań",nw]].map(([v,l,n])=>`<button aria-pressed="${v===fcSrc}" data-on="setFcSrc('${v}')">${l} <span class="small">${n}</span></button>`).join("")}</div>`;
+  h+=`<button class="btn block big" data-on="startFc('${tid}',1)">Ćwicz ${fcSrc==="wz"?"fiszki z wiedzy do zadań":fcSrc==="bk"?"fiszki z podręcznika":"tylko fiszki"} (${cs.length}) ▸</button><p class="small muted">Stuknij pytanie, żeby zobaczyć odpowiedź. Kropka: zielona – umiesz, żółta – w trakcie, szara – nowa.</p><div>`+cs.map(c=>{const r=S.cards[c.id],col=r?(r.box>=2?"var(--ok)":"var(--gold)"):"var(--line)";return `<details class="ncard"><summary><span style="display:flex;gap:10px;align-items:flex-start"><i style="width:10px;height:10px;border-radius:50%;background:${col};flex:none;margin-top:7px"></i><span>${esc(c.q)}</span></span></summary><div class="bd"><p style="font-family:var(--serif);font-size:1.05rem">${esc(c.a)}</p>${srcH(c.s)}</div></details>`}).join("")+`</div>`}
  if(tab==="tabele"){const T=TABELE[tid]||[];
   h+=`<p class="small muted">Ściąga: najważniejsze pojęcia w skrócie (to nie jest tekst z książki). Pełne tabele 1:1 są w zakładce Podręcznik.</p>`;
   h+=T.map(tb=>`<section class="panel ktab"><h3>${esc(tb.t)} <span class="small muted">${esc(tb.p)}</span></h3><div style="margin-top:6px">${tb.r.map(r=>`<div class="krow${tb.h.length===2?" one":""}"><div class="k">${esc(r[0])}</div><dl>${r.slice(1).map((c,i)=>tb.h.length===2?`<dd>${esc(c)}</dd>`:`<dt>${esc(tb.h[i+1])}</dt><dd>${esc(c)}</dd>`).join("")}</dl></div>`).join("")}</div></section>`).join("")}
@@ -846,7 +847,10 @@ function begin(items,label){if(!items.length){alert0();return}
 function alert0(){sess={items:[],i:0,done:true,empty:true,ok:0,n:0,wrong:[],best:0,start:Date.now()};location.hash="sesja";render()}
 window.startS=min=>{const p=buildPlan(min);if(p.intro){S.read[p.intro]=true;save()}begin(makeItems(p),"Sesja "+min+" min")};
 window.startTopic=tid=>{const p=buildPlan(25,{tid});const q=quizOf(tid).filter(x=>!p.qz.includes(x));p.qz=p.qz.concat(shuffle(q)).slice(0,10);begin(makeItems(p),tName(tid))};
-window.startFc=tid=>{begin(shuffle(cardsOf(tid)).slice(0,40).map(c=>({k:"card",c,nw:S.cards[c.id]?0:1})),"Fiszki: "+tName(tid))};
+/* fiszki z „Wiedzy do zadania” mają źródło w zadaniu CKE (ck-…), z podręcznika – stronę vademecum */
+let fcSrc="all";const isWz=c=>String(c.s||"").startsWith("ck-"),fcF=c=>fcSrc==="all"||(fcSrc==="wz")===isWz(c);
+window.setFcSrc=v=>{fcSrc=v;render()};
+window.startFc=(tid,f)=>{begin(shuffle(cardsOf(tid).filter(c=>!f||fcF(c))).slice(0,40).map(c=>({k:"card",c,nw:S.cards[c.id]?0:1})),"Fiszki: "+tName(tid))};
 window.startErr=()=>{const today=dayNum();const items=shuffle(quizWrong()).map(qItem).concat(errTasks().map(id=>ZADANIA.find(z=>z.id===id)).filter(z=>z.type==="closed").map(z=>({k:"task",z})));begin(items,"Powtórka błędów")};
 window.retryWrong=()=>{const w=sess.wrong.map(it=>it.k==="quiz"?qItem(it.x):it.k==="card"?{k:"card",c:it.c}:{k:"task",z:it.z});begin(w,"Powtórka błędnych")};
 window.endS=()=>{if(sess&&!sess.done&&sess.n)finish();else{sess=null;location.hash="dzis"}};
