@@ -211,6 +211,17 @@ body.gate nav.tabs{display:none}
 .wrow .wl{flex:1;min-width:0;border-top:0}
 .wrow.done .wl{opacity:.55}
 .dchk{display:flex;align-items:center;justify-content:center;width:40px;min-height:44px;margin-left:-8px;cursor:pointer;flex:none}
+.grp>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px}
+.grp>summary::-webkit-details-marker{display:none}
+.grp>summary::before{content:"›";flex:none;width:12px;font-size:1.35rem;line-height:1;text-align:center;color:var(--muted);font-weight:700;transition:transform .15s}
+.grp[open]>summary::before{transform:rotate(90deg)}
+.grp .gt{flex:1;min-width:0}.grp .gt small{display:block;font-weight:400;color:var(--muted);font-size:.8rem;margin-top:1px}
+.dcnt{flex:none;font-weight:800;font-size:1.02rem;font-variant-numeric:tabular-nums;background:var(--sunk);border-radius:999px;padding:4px 11px}
+.gbar{display:block;height:4px;border-radius:2px;background:var(--sunk);margin-top:6px;overflow:hidden}.gbar i{display:block;height:100%;background:var(--ok);border-radius:2px}
+.grp.alldone{background:var(--ok-soft);border-color:transparent}
+.grp.alldone .dcnt{background:var(--ok);color:var(--surface)}
+.grp.alldone .gt b{color:var(--ok)}
+.dztot{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .dchk input{width:20px;height:20px;accent-color:var(--ok);cursor:pointer;margin:0}
 /* task */
 textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;background:var(--bg);color:var(--ink)}
@@ -724,8 +735,13 @@ function arkList(){return `<div class="dzh"><h3>Arkusze CKE</h3></div><p class="
 window.scoreCke=(id,n)=>{const a=$("#ans");if(a){S.answers[id]=a.value}setScore(id,n);rv=null;render();window.scrollTo(0,0)};
 const isDone=z=>!!(S.done[z.id]&&S.done[z.id].v);
 document.addEventListener("change",e=>{const c=e.target.closest("input[data-done]");if(!c)return;const id=c.dataset.done;S.done[id]={v:c.checked?1:0,at:Date.now()};save();
- const row=c.closest(".wrow");row.classList.toggle("done",c.checked);const g=row.dataset.g,el=[...document.querySelectorAll("[data-dc]")].find(x=>x.dataset.dc===g);
- if(el)el.textContent=[...row.parentNode.querySelectorAll("input[data-done]")].filter(x=>x.checked).length});
+ const row=c.closest(".wrow");row.classList.toggle("done",c.checked);const det=row.closest("details.grp");if(!det)return;
+ const bs=[...det.querySelectorAll("input[data-done]")],dn=bs.filter(x=>x.checked).length,all=dn===bs.length,b=det.querySelector(".gt b"),sm=det.querySelector(".gt small");
+ det.querySelector("[data-dc]").textContent=dn+"/"+bs.length;det.querySelector(".gt .gbar i").style.width=Math.round(dn/bs.length*100)+"%";det.classList.toggle("alldone",all);
+ b.textContent=(all?"✓ ":"")+b.textContent.replace(/^✓ /,"");sm.textContent=sm.textContent.replace(/ · wszystko przerobione$/,"")+(all?" · wszystko przerobione":"");
+ const ib=[...document.querySelectorAll("#app input[data-done]")],td=ib.filter(x=>x.checked).length,gs=[...document.querySelectorAll("#app details.grp")];
+ const t=$("#dztot");if(t)t.textContent=td+"/"+ib.length;const br=$("#dzbar");if(br)br.style.width=Math.round(td/ib.length*100)+"%";
+ const f=$("#dzfull");if(f)f.textContent=f.textContent.replace(/^\d+/,gs.filter(x=>x.classList.contains("alldone")).length)});
 function vDz(did){const d=DZIALY.find(x=>x.id===did);if(!d)return vTematy();
  const list=ZADANIA.filter(z=>dzOf(z)===did),mine=Object.entries(S.my).filter(([k,v])=>v.dz===did&&!v.del);
  let h=`<button class="back" data-on="location.hash='tematy'">‹ Tematy</button><p class="small muted">Zadania maturalne z działu</p><h2>${esc(d.name)}</h2><div class="stack" style="margin-top:14px">`;
@@ -733,8 +749,10 @@ function vDz(did){const d=DZIALY.find(x=>x.id===did);if(!d)return vTematy();
  if(mine.length)h+=`<section class="panel"><h3>Moje zadania</h3>${mine.map(([k,v])=>`<a class="wl" style="display:block;text-decoration:none;color:inherit" href="#zad/${k}"><b>${esc(v.title||"Bez tytułu")}</b><p class="small muted">${(S.photos[k]||[]).filter(p=>!p.x).length} zdj. ${v.q?"· "+esc(v.q.slice(0,60)):""}</p></a>`).join("")}</section>`;
  const groups={};list.forEach(z=>{const g=z.cke?SHEET(z.sh).name:"Vademecum i inne";(groups[g]=groups[g]||[]).push(z)});
  if(!list.length)h+=`<section class="panel"><p>Zadania CKE z tego działu pojawią się tu po przejrzeniu kolejnych arkuszy.</p></section>`;
- for(const g in groups){const arr=groups[g],pts=arr.reduce((s,z)=>s+z.max,0),got=arr.reduce((s,z)=>s+((S.tasks[z.id]||{}).score||0),0);
-  h+=`<details class="panel" data-k="g:${esc(g)}"${Object.keys(groups).length<3?" open":""}><summary style="cursor:pointer"><span class="row between" style="display:inline-flex;width:calc(100% - 20px)"><b>${esc(g)}</b><span class="chip"><span><span data-dc="${esc(g)}">${arr.filter(isDone).length}</span>/${arr.length} przerobione · ${got}/${pts} pkt</span></span></span></summary>${arr.map(z=>{const r=S.tasks[z.id];return `<div class="wrow${isDone(z)?" done":""}" data-g="${esc(g)}"><label class="dchk"><input type="checkbox" data-done="${z.id}"${isDone(z)?" checked":""} aria-label="Przerobione: ${z.cke?"zad. "+esc(z.n):esc(z.src)}"></label><a class="wl" style="display:block;text-decoration:none;color:inherit" href="#zad/${z.id}"><div class="row between"><b>${z.cke?"Zad. "+esc(z.n):esc(z.src)}</b>${pozaChip(z)}${r?`<span class="chip ${r.score===z.max?"ok":"bad"}">${r.score}/${z.max}</span>`:`<span class="chip">${z.max} pkt</span>`}</div><p class="small muted" style="margin-top:2px">${esc(askOf(z).slice(0,110))}${askOf(z).length>110?"…":""}</p></a></div>`}).join("")}</details>`}
+ if(list.length){const dn=list.filter(isDone).length,full=Object.values(groups).filter(a=>a.every(isDone)).length;
+  h+=`<section class="panel"><div class="dztot"><div><b>Przerobione w dziale</b><div class="small muted" id="dzfull">${full}/${Object.keys(groups).length} ${plural(Object.keys(groups).length,"arkusz","arkusze","arkuszy")} w całości</div></div><span class="dcnt" id="dztot">${dn}/${list.length}</span></div><div class="gbar"><i id="dzbar" style="width:${Math.round(dn/list.length*100)}%"></i></div></section>`}
+ for(const g in groups){const arr=groups[g],pts=arr.reduce((s,z)=>s+z.max,0),got=arr.reduce((s,z)=>s+((S.tasks[z.id]||{}).score||0),0),dn=arr.filter(isDone).length,all=dn===arr.length;
+  h+=`<details class="panel grp${all?" alldone":""}" data-k="g:${esc(g)}"${Object.keys(groups).length<3&&!all?" open":""}><summary><span class="gt"><b>${all?"✓ ":""}${esc(g)}</b><small>${got}/${pts} pkt${all?" · wszystko przerobione":""}</small><span class="gbar"><i style="width:${Math.round(dn/arr.length*100)}%"></i></span></span><span class="dcnt" data-dc="${esc(g)}" aria-label="Przerobione ${dn} z ${arr.length}">${dn}/${arr.length}</span></summary>${arr.map(z=>{const r=S.tasks[z.id];return `<div class="wrow${isDone(z)?" done":""}" data-g="${esc(g)}"><label class="dchk"><input type="checkbox" data-done="${z.id}"${isDone(z)?" checked":""} aria-label="Przerobione: ${z.cke?"zad. "+esc(z.n):esc(z.src)}"></label><a class="wl" style="display:block;text-decoration:none;color:inherit" href="#zad/${z.id}"><div class="row between"><b>${z.cke?"Zad. "+esc(z.n):esc(z.src)}</b>${pozaChip(z)}${r?`<span class="chip ${r.score===z.max?"ok":"bad"}">${r.score}/${z.max}</span>`:`<span class="chip">${z.max} pkt</span>`}</div><p class="small muted" style="margin-top:2px">${esc(askOf(z).slice(0,110))}${askOf(z).length>110?"…":""}</p></a></div>`}).join("")}</details>`}
  return h+`</div>`}
 /* ---------- moje materiały: treść + zdjęcia ---------- */
 function myBox(id){const t=noteTxt("tq_"+id),ph=(S.photos[id]||[]).filter(p=>!p.x);
