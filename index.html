@@ -212,6 +212,7 @@ body.gate nav.tabs{display:none}
 .wrow.done .wl{opacity:.55}
 .dchk{display:flex;align-items:center;justify-content:center;width:40px;min-height:44px;margin-left:-8px;cursor:pointer;flex:none}
 .grp>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px}
+.gz{border-top:1px solid var(--line);padding-bottom:10px}.gz:first-of-type{border-top:0}.gzt{width:100%;border-collapse:collapse;margin-top:6px}.gzt td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}.gzt td:last-child{white-space:nowrap}.gzt tr.ok,.gzo label.ok{background:var(--ok-soft)}.gzt tr.bad,.gzo label.bad{background:#fde8e8}.gzo label{display:block;padding:6px;border-radius:8px;margin-top:4px}.gzk{margin-top:8px}
 .grp>summary::-webkit-details-marker{display:none}
 .grp>summary::before{content:"›";flex:none;width:12px;font-size:1.35rem;line-height:1;text-align:center;color:var(--muted);font-weight:700;transition:transform .15s}
 .grp[open]>summary::before{transform:rotate(90deg)}
@@ -232,7 +233,7 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
 /* nav */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:20}
 body.sess nav.tabs{display:none}
-nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}
 nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 10px;text-decoration:none;color:var(--muted);font-size:.74rem;font-weight:700;position:relative;min-height:56px}
 nav.tabs a svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav.tabs a[aria-current="page"]{color:var(--accent)}
@@ -293,6 +294,7 @@ nav.tabs a[aria-current="page"]{color:var(--accent)}
 <a href="#tematy" data-v="tematy"><svg viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></svg>Tematy</a>
 <a href="#postepy" data-v="postepy"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>Postępy</a>
 <a href="#wiedza" data-v="wiedza"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>Wiedza</a>
+<a href="#notatki" data-v="notatki"><svg viewBox="0 0 24 24"><path d="M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6"/></svg>Notatki</a>
 <a href="#bledy" data-v="bledy"><svg viewBox="0 0 24 24"><path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="9"/></svg>Błędy<span id="bb"></span></a>
 </div></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -301,6 +303,7 @@ nav.tabs a[aria-current="page"]{color:var(--accent)}
 <script src="cke/stare.js"></script>
 <script src="cke/stare-wiedza.js"></script>
 <script src="cke/f15.js"></script>
+<script src="cke/gim.js"></script>
 <script>
 const ZR={
 v26:["Vademecum Nowa Era, s. 26",""],v27:["Vademecum Nowa Era, s. 27",""],v28:["Vademecum Nowa Era, s. 28",""],v29:["Vademecum Nowa Era, s. 29",""],v30:["Vademecum Nowa Era, s. 30",""],v31:["Vademecum Nowa Era, s. 31",""],v32:["Vademecum Nowa Era, s. 32",""],v33:["Vademecum Nowa Era, s. 33",""],v34:["Vademecum Nowa Era, s. 34",""],v35:["Vademecum Nowa Era, s. 35",""],v36:["Vademecum Nowa Era, s. 36",""],v37:["Vademecum Nowa Era, s. 37",""],v38:["Vademecum Nowa Era, s. 38",""],v39:["Vademecum Nowa Era, s. 39",""],v40:["Vademecum Nowa Era, s. 40",""],v41:["Vademecum Nowa Era, s. 41",""],v42:["Vademecum Nowa Era, s. 42",""],v43:["Vademecum Nowa Era, s. 43",""],v44:["Vademecum Nowa Era, s. 44",""],v45:["Vademecum Nowa Era, s. 45",""],v14:["Vademecum Nowa Era, s. 14",""],v15:["Vademecum Nowa Era, s. 15",""],v18:["Vademecum Nowa Era, s. 18",""],
@@ -465,9 +468,9 @@ let BOOK={},bookMsg="",bookBusy=false;const BKU={},bkLoading=new Set();
 async function idbDelPrefix(pre){const d=await idb();return new Promise(res=>{const t=d.transaction("ph","readwrite"),st=t.objectStore("ph"),q=st.openCursor();
  q.onsuccess=()=>{const c=q.result;if(!c)return;if(String(c.key).startsWith(pre))c.delete();c.continue()};t.oncomplete=res;t.onerror=res})}
 /* wiedza do zadań CKE (cke/wiedza.js): sekcja w zadaniu, zakładka Wiedza, fiszki */
-const CKE_W=window.CKE_W||{};
+const CKE_W=window.CKE_W||{};const GIM=window.CKE_GIM||[];
 const wmName=did=>"Wiedza z matury: "+((DZIALY.find(d=>d.id===did)||{}).name||"");
-function addWiedza(){const seen={};
+function addWiedza(){const seen={};for(const g of GIM)if(g.f)FISZKI["gim_"+g.id]=g.f.map(([q,a])=>[q,a]);
  for(const z of ZADANIA){const w=CKE_W[z.id];if(!w||!w.f)continue;ZR[z.id]=[z.src,""];
   for(const [q,a] of w.f){const c=[q,a,z.id];
    for(const k of [w.t&&TEMATY.some(t=>t.id===w.t)?w.t:"","wm_"+z.dz]){if(!k)continue;const sk=k+"|"+q;if(seen[sk])continue;seen[sk]=1;(FISZKI[k]=FISZKI[k]||[]).push(c)}}}}
@@ -554,7 +557,7 @@ for(let n=14;n<=80;n++)if(!ZR["v"+n])ZR["v"+n]=["Vademecum Nowa Era, s. "+n,""];
 const srcH=k=>{const z=ZR[k];if(!z)return "";return z[1]?`<a class="src" target="_blank" rel="noopener" href="${z[1]}">Źródło: ${esc(z[0])}</a>`:`<span class="src">Źródło: ${esc(z[0])}</span>`};
 const readyT=()=>TEMATY.filter(t=>(DZIALY.find(d=>d.id===t.dzial)||{}).ready);
 const nextTopic=()=>readyT().find(t=>!S.read[t.id])||null;
-const tName=id=>id.startsWith("wm_")?wmName(id.slice(3)):(TEMATY.find(t=>t.id===id)||{}).name||"";
+const tName=id=>id==="err"?"z moich błędów":id.startsWith("gim_")?((GIM.find(g=>"gim_"+g.id===id)||{}).t||""):id.startsWith("wm_")?wmName(id.slice(3)):(TEMATY.find(t=>t.id===id)||{}).name||"";
 const tDz=tid=>(TEMATY.find(t=>t.id===tid)||{}).dzial;
 const topicTasks=tid=>ZADANIA.filter(z=>z.topic===tid||(!z.topic&&z.dz===tDz(tid))).sort((a,b)=>rankOf(a)-rankOf(b));
 function cardsOf(tid){return (FISZKI[tid]||[]).map(c=>({id:tid+"_"+hk(c[0]),t:tid,q:c[0],a:c[1],s:c[2]}))}
@@ -836,6 +839,40 @@ document.addEventListener("change",async e=>{const el=e.target.closest("[data-im
   S=merge(S,d.S);save();render();const s2=document.getElementById("bkst");if(s2)s2.textContent="Wczytano kopię z "+String(d.at||"").slice(0,10)+". Dane połączone z obecnymi.";}
  catch(err){if(st)st.textContent="To nie jest plik kopii Bio 61."}});
 
+/* ---------- Notatki: wiedza do źle zrobionych zadań + braki z gimnazjum i zakresu podstawowego ---------- */
+const wrongTasks=()=>ZADANIA.filter(z=>z.cke&&CKE_W[z.id]&&(S.errors[z.id]||(S.tasks[z.id]&&S.tasks[z.id].score<z.max)));
+function errFc(){const seen={},l=[];for(const z of wrongTasks())for(const [q,a] of (CKE_W[z.id].f||[]))if(!seen[q]){seen[q]=1;l.push([q,a,z.id])}FISZKI.err=l;return l}
+window.startErrFc=()=>{errFc();startFc("err")};
+function gimRing(g){const cs=cardsOf("gim_"+g.id),kn=cs.filter(c=>{const r=S.cards[c.id];return r&&r.box>=2}).length;return [cs.length?kn/cs.length:0,kn,cs.length]}
+function gimTasks(g){let h="";const ck=(g.ck||[]).map(id=>ZADANIA.find(z=>z.id===id)).filter(Boolean);
+ if(ck.length)h+=`<section class="panel"><h3>Zadania CKE z tego działu</h3><p class="small muted" style="margin:4px 0 8px">Prawdziwe zadania maturalne, w których klucz CKE odwołuje się do tych wymagań.</p>${ck.map(z=>{const r=S.tasks[z.id];return `<a class="wl" style="display:block;text-decoration:none;color:inherit" href="#zad/${z.id}"><div class="row between"><b>${esc(z.src)}</b>${r?`<span class="chip ${r.score===z.max?"ok":"bad"}">${r.score}/${z.max}</span>`:`<span class="chip">${z.max} pkt</span>`}</div><p class="small muted" style="margin-top:2px">${esc(z.ask.slice(0,110))}${z.ask.length>110?"…":""}</p></a>`}).join("")}</section>`;
+ if((g.z||[]).length)h+=`<section class="panel"><h3>Zadania do ćwiczeń</h3><p class="small muted" style="margin:4px 0 8px">W stylu maturalnym, do sprawdzenia od razu.</p>${g.z.map((z,i)=>gzH(g.id+"-"+i,z,i+1)).join("")}</section>`;
+ return h}
+function gzH(id,z,n){const done=S.done["gz_"+id]&&S.done["gz_"+id].v;
+ let h=`<div class="gz${done?" done":""}" id="gz-${id}"><p style="margin-top:10px"><b>Zadanie ${n}.</b> ${z.intro?`<span style="white-space:pre-line">${esc(z.intro)}</span>`:""}</p><p style="margin-top:4px;font-weight:600">${esc(z.q)}</p>`;
+ if(z.typ==="pf")h+=`<table class="gzt">${z.pf.map((x,i)=>`<tr data-r="${x[1]?"P":"F"}"><td>${i+1}.</td><td>${esc(x[0])}</td><td><label><input type="radio" name="gz${id}-${i}" value="P">P</label> <label><input type="radio" name="gz${id}-${i}" value="F">F</label></td></tr>`).join("")}</table>`;
+ else if(z.typ==="abcd")h+=`<div class="gzo">${z.o.map(o=>`<label data-r="${o.trim()[0]===z.a?"1":""}"><input type="radio" name="gz${id}" value="${esc(o.trim()[0])}"> ${esc(o)}</label>`).join("")}</div>`;
+ else h+=`<textarea data-note="gza_${id}" style="margin-top:6px;min-height:70px" placeholder="Twoja odpowiedź">${esc(noteTxt("gza_"+id))}</textarea>`;
+ return h+`<button class="btn ghost" style="margin-top:8px" data-on="gzCheck('${id}')">Sprawdź</button><div class="gzk" hidden>${z.typ==="pf"?`<p><b>Odpowiedź:</b> ${z.pf.map((x,i)=>`${i+1}. – ${x[1]?"P":"F"}`).join(", ")}</p>`:z.typ==="abcd"?`<p><b>Odpowiedź:</b> ${esc(z.a)}</p>`:`<p style="white-space:pre-line">${esc(z.a)}</p>`}${z.w?`<p class="hint">👉 ${esc(z.w)}</p>`:""}</div></div>`}
+window.gzCheck=id=>{const el=document.getElementById("gz-"+id);if(!el)return;
+ el.querySelectorAll("tr[data-r]").forEach(tr=>{const c=tr.querySelector("input:checked");tr.className=c?(c.value===tr.dataset.r?"ok":"bad"):""});
+ el.querySelectorAll(".gzo label").forEach(l=>{const c=l.querySelector("input").checked;l.className=l.dataset.r?"ok":(c?"bad":"")});
+ el.querySelector(".gzk").hidden=false;S.done["gz_"+id]={v:1,at:Date.now()};save();el.classList.add("done")};
+function vNotatki(sub){
+ if(sub){const g=GIM.find(x=>x.id===sub);if(!g)return vNotatki();const [,kn,n]=gimRing(g);
+  return `<button class="back" data-on="location.hash='notatki'">‹ Notatki</button><p class="small muted">${g.id[0]==="p"?"Liceum, zakres podstawowy":"Gimnazjum (III etap)"} · obowiązuje w formule 2015</p><h2>${esc(g.t.replace(/^Liceum \(zakres podstawowy\) – /,""))}</h2><div class="stack" style="margin-top:14px">
+  ${n?`<button class="btn block big" data-on="startFc('gim_${g.id}')">Ćwicz fiszki (${kn}/${n} opanowanych) ▸</button>`:""}<div>`+
+  g.reqs.map(r=>`<details class="ncard wz"><summary><span>${esc(r.r)}</span></summary><div class="bd"><ul>${r.n.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${r.h?`<p class="hint">👉 ${esc(r.h)}</p>`:""}</div></details>`).join("")+`</div>`+gimTasks(g)+`</div>`}
+ const wl=wrongTasks(),fc=errFc().length;
+ let h=`<div class="stack"><h1>Notatki</h1><p class="muted">Wiedza do zadań, w których straciłaś punkty, i braki z gimnazjum oraz zakresu podstawowego – w formule 2015 też obowiązują.</p>
+ <section class="panel"><h3>Do moich błędów</h3>`;
+ if(!wl.length)h+=`<p class="small muted" style="margin-top:6px">Tu pojawi się wiedza do każdego zadania CKE, w którym nie dostaniesz kompletu punktów.</p></section>`;
+ else{h+=`<p class="small muted" style="margin:4px 0 10px">${wl.length} ${plural(wl.length,"zadanie","zadania","zadań")} · zadanie znika stąd, gdy zrobisz je na komplet punktów.</p>${fc?`<button class="btn block" data-on="startErrFc()">Fiszki z błędów (${fc}) ▸</button>`:""}</section>`;
+  for(const d of DZIALY){const l=wl.filter(z=>z.dz===d.id);if(!l.length)continue;
+   h+=`<details class="panel" data-k="nb:${d.id}" open><summary style="cursor:pointer"><b>${esc(d.name)}</b> <span class="small muted">· ${l.length}</span></summary>`+l.map(z=>{const r=S.tasks[z.id];return `<details class="ncard wz"><summary><span><span class="small muted" style="display:block;font-weight:600">${esc(z.src)}${r?` · ${r.score}/${z.max} pkt`:""}</span>${esc(z.ask.length>140?z.ask.slice(0,140)+"…":z.ask)}</span></summary><div class="bd">${wzList(CKE_W[z.id])}<a class="chip" style="margin-top:10px;text-decoration:none" href="#zad/${z.id}">Otwórz zadanie ›</a></div></details>`}).join("")+`</details>`}}
+ const sec=(lab,arr)=>arr.length?`<div class="dzh"><h3>${lab}</h3></div>`+arr.map(g=>{const [p,kn,n]=gimRing(g);return `<a class="tcard" href="#notatki/${g.id}">${ring(p)}<div class="tx"><h3>${esc(g.t.replace(/^Liceum \(zakres podstawowy\) – /,""))}</h3><p class="small muted">${g.reqs.length} ${plural(g.reqs.length,"wymaganie","wymagania","wymagań")} · ${kn}/${n} fiszek${(g.ck||[]).length+(g.z||[]).length?` · ${(g.ck||[]).length+(g.z||[]).length} zadań`:""}</p></div><span aria-hidden="true">›</span></a>`}).join(""):"";
+ h+=sec("Gimnazjum (III etap)",GIM.filter(g=>g.id[0]==="g"))+sec("Liceum – zakres podstawowy",GIM.filter(g=>g.id[0]==="p"));
+ return h+`</div>`}
 function vBledy(){
  const qw=quizWrong(),et=errTasks(),today=dayNum();
  let h=`<div class="stack"><h1>Błędy</h1><p class="muted">Pytania z quizu, na które ostatnio odpowiedziałaś źle, i zadania, w których straciłaś punkty. Znikają, gdy odpowiesz poprawnie.</p>`;
@@ -1014,6 +1051,7 @@ function render(){
  else if(p[0]==="postepy"){html=vPostepy();v="postepy"}
  else if(p[0]==="bledy"){html=vBledy();v="bledy"}
  else if(p[0]==="wiedza"){html=vWiedza(p[1]);v="wiedza"}
+ else if(p[0]==="notatki"){html=vNotatki(p[1]);v="notatki"}
  else html=vDzis();
  $("#app").innerHTML=html;openRestore();
  document.querySelectorAll("nav.tabs a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
