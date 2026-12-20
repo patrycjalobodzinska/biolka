@@ -304,6 +304,7 @@ nav.tabs a[aria-current="page"]{color:var(--accent)}
 <script src="cke/stare-wiedza.js"></script>
 <script src="cke/f15.js"></script>
 <script src="cke/gim.js"></script>
+<script src="cke/dup.js"></script>
 <script>
 const ZR={
 v26:["Vademecum Nowa Era, s. 26",""],v27:["Vademecum Nowa Era, s. 27",""],v28:["Vademecum Nowa Era, s. 28",""],v29:["Vademecum Nowa Era, s. 29",""],v30:["Vademecum Nowa Era, s. 30",""],v31:["Vademecum Nowa Era, s. 31",""],v32:["Vademecum Nowa Era, s. 32",""],v33:["Vademecum Nowa Era, s. 33",""],v34:["Vademecum Nowa Era, s. 34",""],v35:["Vademecum Nowa Era, s. 35",""],v36:["Vademecum Nowa Era, s. 36",""],v37:["Vademecum Nowa Era, s. 37",""],v38:["Vademecum Nowa Era, s. 38",""],v39:["Vademecum Nowa Era, s. 39",""],v40:["Vademecum Nowa Era, s. 40",""],v41:["Vademecum Nowa Era, s. 41",""],v42:["Vademecum Nowa Era, s. 42",""],v43:["Vademecum Nowa Era, s. 43",""],v44:["Vademecum Nowa Era, s. 44",""],v45:["Vademecum Nowa Era, s. 45",""],v14:["Vademecum Nowa Era, s. 14",""],v15:["Vademecum Nowa Era, s. 15",""],v18:["Vademecum Nowa Era, s. 18",""],
@@ -396,8 +397,16 @@ const askOf=z=>noteTxt("ed_"+z.id)||z.ask;
 let edOpen=null;window.toggleEd=id=>{edOpen=edOpen===id?null:id;render()};
 const SHEET=k=>CKE_SHEETS.find(s=>s.key===k)||{};
 const formOf=sh=>/^Formuła 2015/.test(sh.f||"")?"f15":/^Stara/.test(sh.f||"")?"f05":"f23",FRANK={f15:0,f23:1,f05:2};
-const rankOf=z=>z.cke?FRANK[formOf(SHEET(z.sh))]:1;
-CKE_SHEETS.sort((a,b)=>FRANK[formOf(a)]-FRANK[formOf(b)]);
+const MIES={styczeń:1,luty:2,marzec:3,kwiecień:4,maj:5,czerwiec:6,lipiec:7,sierpień:8,wrzesień:9,październik:10,listopad:11,grudzień:12};
+const shDate=sh=>{const t=(sh.name||"")+" "+(sh.f||""),y=+((t.match(/(20\d\d)/)||[])[1]||0),m=(t.match(/(styczeń|luty|marzec|kwiecień|maj|czerwiec|lipiec|sierpień|wrzesień|październik|listopad|grudzień)/)||[])[1];return y*100+(MIES[m]||5)};
+CKE_SHEETS.sort((a,b)=>FRANK[formOf(a)]-FRANK[formOf(b)]||Math.floor(shDate(b)/100)-Math.floor(shDate(a)/100)||shDate(a)%100-shDate(b)%100);
+const SORD={};CKE_SHEETS.forEach((x,i)=>SORD[x.key]=i);
+const rankOf=z=>z.cke?SORD[z.sh]:(CKE_SHEETS.findIndex(x=>formOf(x)!=="f15")-.5);
+/* te same zadania w kilku arkuszach: grupa, wersja główna (formuła 2015, najnowsza) i podobne zadania */
+const DUP=window.CKE_DUP||{g:[],s:[]},DUPOF={},SIMOF={};
+for(const g of DUP.g){g.sort((a,b)=>SORD[a.split("-")[1]]-SORD[b.split("-")[1]]);for(const id of g)DUPOF[id]=g}
+for(const [a,b,v] of DUP.s){(SIMOF[a]=SIMOF[a]||[]).push([b,v]);(SIMOF[b]=SIMOF[b]||[]).push([a,v])}
+const dupHidden=z=>!!(DUPOF[z.id]&&DUPOF[z.id][0]!==z.id);
 let F23=window.CKE_F15||{};
 for(const t of CKE_DATA.tasks){const sh=SHEET(t.sh),tk=t.sh+":"+t.n;CKE_T[tk]=t;
  for(const x of t.subs)ZADANIA.push({id:"ck-"+t.sh+"-"+x.n.replace(/\./g,"-"),topic:"",dz:x.dz,cke:1,kl:"Klucz CKE",book:"",sh:t.sh,n:x.n,tk,src:sh.name+", zad. "+x.n,type:x.open?"open":"closed",max:x.max,ask:x.ask,answer:"",expl:"",s:x})}
@@ -559,7 +568,7 @@ const readyT=()=>TEMATY.filter(t=>(DZIALY.find(d=>d.id===t.dzial)||{}).ready);
 const nextTopic=()=>readyT().find(t=>!S.read[t.id])||null;
 const tName=id=>id==="err"?"z moich błędów":id.startsWith("gim_")?((GIM.find(g=>"gim_"+g.id===id)||{}).t||""):id.startsWith("wm_")?wmName(id.slice(3)):(TEMATY.find(t=>t.id===id)||{}).name||"";
 const tDz=tid=>(TEMATY.find(t=>t.id===tid)||{}).dzial;
-const topicTasks=tid=>ZADANIA.filter(z=>z.topic===tid||(!z.topic&&z.dz===tDz(tid))).sort((a,b)=>rankOf(a)-rankOf(b));
+const topicTasks=tid=>ZADANIA.filter(z=>(z.topic===tid||(!z.topic&&z.dz===tDz(tid)))&&!dupHidden(z)).sort((a,b)=>rankOf(a)-rankOf(b));
 function cardsOf(tid){return (FISZKI[tid]||[]).map(c=>({id:tid+"_"+hk(c[0]),t:tid,q:c[0],a:c[1],s:c[2]}))}
 function quizOf(tid){return (QUIZ[tid]||[]).map((x,i)=>Object.assign({id:tid+"_q"+i,t:tid},x))}
 function mastery(tid){let s=0,n=0;
@@ -718,9 +727,13 @@ function formNote(z){const fk=formOf(SHEET(z.sh)),f=f23Of(z);
  if(fk==="f15")return `<p class="small" style="margin-top:6px"><span class="chip ok">✓ Twoja formuła (2015)</span></p>`;
  if(fk==="f23")return `<p class="small" style="margin-top:6px"><span class="chip${f?(f.s==="tak"?" ok":" gold"):""}">${f?(f.s==="tak"?"✓ Obowiązuje też w formule 2015":f.s==="nie"?"Brak w formule 2015":"Częściowo w formule 2015"):"Formuła 2023"}</span> <span class="muted">${f?esc(f.w):"Zadanie z nowej formuły. Format arkusza jest inny, ale większość treści obowiązuje też w formule 2015."}</span></p>`;
  return `<p class="small" style="margin-top:6px"><span class="chip">Stara formuła (sprzed reformy 2015)</span> <span class="muted">${pozaOf(z)?esc(pozaOf(z)):"Inny format arkusza, ale treść zwykle ta sama. Dobre do ćwiczeń."}</span></p>`}
+function dupBox(z){const g=(DUPOF[z.id]||[]).filter(id=>id!==z.id),tk=z.sh+":"+z.tk.split(":")[1],sm=(SIMOF[tk]||[]).filter(([k])=>!g.some(id=>id.split("-")[1]===k.split(":")[0])).sort((a,b)=>b[1]-a[1]).slice(0,5);
+ if(!g.length&&!sm.length)return "";
+ const firstSub=k=>{const [sh,n]=k.split(":"),t=CKE_T[k];return t?"ck-"+sh+"-"+t.subs[0].n.replace(/\./g,"-"):""};
+ return `<div class="small" style="margin-top:8px">${g.length?`<p><span class="chip">To samo zadanie</span> <span class="muted">jest też w:</span> ${g.map(id=>`<a href="#zad/${id}" style="color:var(--accent);font-weight:600">${esc(zSrc(id))}</a>`).join(", ")}${S.tasks[z.id]||g.some(id=>S.tasks[id])?"":""}</p>`:""}${sm.length?`<p style="margin-top:4px"><span class="chip">Podobne</span> ${sm.map(([k])=>{const sh=SHEET(k.split(":")[0]);return `<a href="#zad/${firstSub(k)}" style="color:var(--accent);font-weight:600">${esc(sh.name)} (${({f15:"F2015",f23:"F2023",f05:"stara"})[formOf(sh)]}), zad. ${esc(k.split(":")[1])}</a>`}).join(", ")}</p>`:""}</div>`}
 function vCke(z){const sh=SHEET(z.sh),t=CKE_T[z.tk],open=rv===z.id,r=S.tasks[z.id],ed=edOpen===z.id;
  const edited=Object.keys(S.notes).some(k=>/^(ed|hid)_/.test(k)&&S.notes[k].t&&(k.includes(z.id+":")||k.includes(z.tk+":i")));
- let h=`<button class="back" data-on="location.hash='${backFor(z)}'">‹ Wróć</button><p class="small muted">${esc(sh.name)} · ${esc(sh.f)} · ${z.max} pkt · ${esc((DZIALY.find(d=>d.id===z.dz)||{}).name||"")}</p><h2>Zadanie ${esc(z.n)}</h2>${formNote(z)}`;
+ let h=`<button class="back" data-on="location.hash='${backFor(z)}'">‹ Wróć</button><p class="small muted">${esc(sh.name)} · ${esc(sh.f)} · ${z.max} pkt · ${esc((DZIALY.find(d=>d.id===z.dz)||{}).name||"")}</p><h2>Zadanie ${esc(z.n)}</h2>${formNote(z)}${dupBox(z)}`;
  if(t.subs.length>1)h+=`<div class="subnav">${t.subs.map(x=>{const id="ck-"+z.sh+"-"+x.n.replace(/\./g,"-"),rr=S.tasks[id];return `<a class="chip${rr?(rr.score===x.max?" ok":" bad"):""}" href="#zad/${id}"${id===z.id?' aria-current="page"':""}>${esc(x.n)}</a>`}).join("")}</div>`;
  h+=`<div class="stack" style="margin-top:14px"><section class="panel"><div class="row between"><p class="small muted">Treść z arkusza${edited?" · z Twoimi zmianami":""}</p><button class="chip" data-on="toggleEd('${z.id}')">${ed?"Gotowe":"✏️ Edytuj"}</button></div>
  ${ed?`<p class="small muted" style="margin:8px 0">Zmieniaj akapity, ukrywaj obrazki, dodawaj zdjęcia. Wyczyść pole, żeby wrócić do tekstu z arkusza.</p>`:""}
@@ -740,14 +753,17 @@ function vArk(key){const sh=SHEET(key);if(!sh.key)return vTematy();const list=ZA
  const pts=list.reduce((a,z)=>a+z.max,0),got=list.reduce((a,z)=>a+((S.tasks[z.id]||{}).score||0),0);
  return `<button class="back" data-on="location.hash='tematy'">‹ Tematy</button><p class="small muted">${esc(sh.f)} · ${got}/${pts} pkt</p><h2>${esc(sh.name)}</h2><div class="stack" style="margin-top:14px">
  <div class="row"><a class="btn ghost" target="_blank" rel="noopener" href="${sh.arkusz}">Arkusz PDF</a><a class="btn ghost" target="_blank" rel="noopener" href="${sh.klucz}">Klucz PDF</a>${sh.online?`<a class="btn ghost" target="_blank" rel="noopener" href="${sh.online}">Online</a>`:""}</div>
- <section class="panel">${list.map(z=>{const r=S.tasks[z.id];return `<a class="wl" style="display:block;text-decoration:none;color:inherit" href="#zad/${z.id}"><div class="row between"><b>Zad. ${esc(z.n)}</b>${pozaChip(z)}${r?`<span class="chip ${r.score===z.max?"ok":"bad"}">${r.score}/${z.max}</span>`:`<span class="chip">${z.max} pkt</span>`}</div><p class="small muted" style="margin-top:2px">${esc((DZIALY.find(d=>d.id===z.dz)||{}).name||"")} · ${esc(askOf(z).slice(0,90))}${askOf(z).length>90?"…":""}</p></a>`}).join("")}</section></div>`}
-const FORMS=[["f15","Formuła 2015 · Twoja matura"],["f23","Formuła 2023 · inny arkusz, treść w większości wspólna"],["f05","Stara formuła (2005–2020) · dobre do ćwiczeń"]];
+ <section class="panel">${list.map(z=>{const r=S.tasks[z.id];return `<a class="wl" style="display:block;text-decoration:none;color:inherit" href="#zad/${z.id}"><div class="row between"><b>Zad. ${esc(z.n)}</b>${pozaChip(z)}${dupChip(z,1)}${r?`<span class="chip ${r.score===z.max?"ok":"bad"}">${r.score}/${z.max}</span>`:`<span class="chip">${z.max} pkt</span>`}</div><p class="small muted" style="margin-top:2px">${esc((DZIALY.find(d=>d.id===z.dz)||{}).name||"")} · ${esc(askOf(z).slice(0,90))}${askOf(z).length>90?"…":""}</p></a>`}).join("")}</section></div>`}
+const FORMS=[["f15","Formuła 2015 · Twoja matura"],["f23","Formuła 2023 · nowa, treść w większości wspólna"],["f05","Najstarsze: stara formuła (2005–2020) · dobre do ćwiczeń"]];
+const zSrc=id=>{const z=ZADANIA.find(x=>x.id===id);if(!z)return "";const sh=SHEET(z.sh);return sh.name+" ("+({f15:"F2015",f23:"F2023",f05:"stara"})[formOf(sh)]+"), zad. "+z.n};
+const dupChip=(z,ark)=>{const g=DUPOF[z.id];if(!g)return "";const o=g.filter(id=>id!==z.id);return `<span class="chip" title="To samo zadanie: ${esc(o.map(zSrc).join("; "))}">${ark&&g[0]!==z.id?"też w "+({f15:"F2015",f23:"F2023",f05:"starej"})[formOf(SHEET(g[0].split("-")[1]))]:"×"+g.length}</span>`};
 const pozaOf=z=>z.s&&z.s.poza&&formOf(SHEET(z.sh))!=="f15"?z.s.poza:"";
 const f23Of=z=>formOf(SHEET(z.sh))==="f23"?F23[z.sh+":"+z.n]:null;
 const pozaChip=z=>{const f=f23Of(z);if(f&&f.s!=="tak")return `<span class="chip gold" title="${esc(f.w)}">${f.s==="nie"?"brak w formule 2015":"częściowo w formule 2015"}</span>`;return pozaOf(z)?`<span class="chip gold" title="${esc(pozaOf(z))}">poza podstawą</span>`:""};
-function arkList(){return `<div class="dzh"><h3>Arkusze CKE</h3></div><p class="small muted" style="margin-bottom:8px">Treść i klucz 1:1 z arkuszy. Najpierw arkusze formuły 2015, czyli Twojej matury. Zadania z formuły 2023 też się przydają: większość ich treści obowiązuje w formule 2015, a te, które wykraczają poza Twoją podstawę, mają oznaczenie.</p>`+FORMS.map(([fk,fn])=>{const shs=CKE_SHEETS.filter(sh=>formOf(sh)===fk);if(!shs.length)return "";return `<details class="panel" data-k="f:${fk}"${fk==="f15"?" open":""}><summary style="cursor:pointer"><b>${fn}</b> <span class="small muted">· ${shs.length} ${plural(shs.length,"arkusz","arkusze","arkuszy")}</span></summary>`+shs.map(sh=>{const l=ZADANIA.filter(z=>z.sh===sh.key),d=l.filter(z=>S.tasks[z.id]).length;return `<a class="btn block ghost" style="margin:6px 0;justify-content:space-between" href="#ark/${sh.key}"><span>${esc(sh.name)} <span class="small muted">· ${esc(sh.f)}</span></span><span class="small muted" style="white-space:nowrap">${d}/${l.length} ›</span></a>`}).join("")+`</details>`}).join("")}
+function arkList(){return `<div class="dzh"><h3>Arkusze CKE</h3></div><p class="small muted" style="margin-bottom:8px">Treść i klucz 1:1 z arkuszy. Najpierw arkusze formuły 2015, czyli Twojej matury. Zadania z formuły 2023 też się przydają: większość ich treści obowiązuje w formule 2015, a te, które wykraczają poza Twoją podstawę, mają oznaczenie. Te same zadania z kilku arkuszy w działach pokazują się raz (oznaczenie „×2”), a przy zadaniu widać, gdzie jeszcze było i jakie są podobne.</p>`+FORMS.map(([fk,fn])=>{const shs=CKE_SHEETS.filter(sh=>formOf(sh)===fk);if(!shs.length)return "";return `<details class="panel" data-k="f:${fk}"${fk==="f15"?" open":""}><summary style="cursor:pointer"><b>${fn}</b> <span class="small muted">· ${shs.length} ${plural(shs.length,"arkusz","arkusze","arkuszy")}</span></summary>`+shs.map(sh=>{const l=ZADANIA.filter(z=>z.sh===sh.key),d=l.filter(z=>S.tasks[z.id]).length;return `<a class="btn block ghost" style="margin:6px 0;justify-content:space-between" href="#ark/${sh.key}"><span>${esc(sh.name)} <span class="small muted">· ${esc(sh.f)}</span></span><span class="small muted" style="white-space:nowrap">${d}/${l.length} ›</span></a>`}).join("")+`</details>`}).join("")}
 window.scoreCke=(id,n)=>{const a=$("#ans");if(a){S.answers[id]=a.value}setScore(id,n);rv=null;render();window.scrollTo(0,0)};
-const isDone=z=>!!(S.done[z.id]&&S.done[z.id].v);
+const isDone=z=>(DUPOF[z.id]||[z.id]).some(id=>S.done[id]&&S.done[id].v);
+const recOf=z=>{let r=S.tasks[z.id];for(const id of DUPOF[z.id]||[]){const q=S.tasks[id];if(q&&(!r||q.score>r.score))r=q}return r};
 document.addEventListener("change",e=>{const c=e.target.closest("input[data-done]");if(!c)return;const id=c.dataset.done;S.done[id]={v:c.checked?1:0,at:Date.now()};save();
  const row=c.closest(".wrow");row.classList.toggle("done",c.checked);const det=row.closest("details.grp");if(!det)return;
  const bs=[...det.querySelectorAll("input[data-done]")],dn=bs.filter(x=>x.checked).length,all=dn===bs.length,b=det.querySelector(".gt b"),sm=det.querySelector(".gt small");
@@ -757,7 +773,7 @@ document.addEventListener("change",e=>{const c=e.target.closest("input[data-done
  const t=$("#dztot");if(t)t.textContent=td+"/"+ib.length;const br=$("#dzbar");if(br)br.style.width=Math.round(td/ib.length*100)+"%";
  const f=$("#dzfull");if(f)f.textContent=f.textContent.replace(/^\d+/,gs.filter(x=>x.classList.contains("alldone")).length)});
 function vDz(did){const d=DZIALY.find(x=>x.id===did);if(!d)return vTematy();
- const list=ZADANIA.filter(z=>dzOf(z)===did),mine=Object.entries(S.my).filter(([k,v])=>v.dz===did&&!v.del);
+ const list=ZADANIA.filter(z=>dzOf(z)===did&&!dupHidden(z)),mine=Object.entries(S.my).filter(([k,v])=>v.dz===did&&!v.del);
  let h=`<button class="back" data-on="location.hash='tematy'">‹ Tematy</button><p class="small muted">Zadania maturalne z działu</p><h2>${esc(d.name)}</h2><div class="stack" style="margin-top:14px">`;
  h+=`<button class="btn block ghost" data-on="newMy('${did}')">＋ Dodaj własne zadanie (treść, zdjęcie, odpowiedź)</button>`;
  if(mine.length)h+=`<section class="panel"><h3>Moje zadania</h3>${mine.map(([k,v])=>`<a class="wl" style="display:block;text-decoration:none;color:inherit" href="#zad/${k}"><b>${esc(v.title||"Bez tytułu")}</b><p class="small muted">${(S.photos[k]||[]).filter(p=>!p.x).length} zdj. ${v.q?"· "+esc(v.q.slice(0,60)):""}</p></a>`).join("")}</section>`;
@@ -765,8 +781,8 @@ function vDz(did){const d=DZIALY.find(x=>x.id===did);if(!d)return vTematy();
  if(!list.length)h+=`<section class="panel"><p>Zadania CKE z tego działu pojawią się tu po przejrzeniu kolejnych arkuszy.</p></section>`;
  if(list.length){const dn=list.filter(isDone).length,full=Object.values(groups).filter(a=>a.every(isDone)).length;
   h+=`<section class="panel"><div class="dztot"><div><b>Przerobione w dziale</b><div class="small muted" id="dzfull">${full}/${Object.keys(groups).length} ${plural(Object.keys(groups).length,"arkusz","arkusze","arkuszy")} w całości</div></div><span class="dcnt" id="dztot">${dn}/${list.length}</span></div><div class="gbar"><i id="dzbar" style="width:${Math.round(dn/list.length*100)}%"></i></div></section>`}
- for(const g in groups){const arr=groups[g],pts=arr.reduce((s,z)=>s+z.max,0),got=arr.reduce((s,z)=>s+((S.tasks[z.id]||{}).score||0),0),dn=arr.filter(isDone).length,all=dn===arr.length;
-  h+=`<details class="panel grp${all?" alldone":""}" data-k="g:${esc(g)}"${Object.keys(groups).length<3&&!all?" open":""}><summary><span class="gt"><b>${all?"✓ ":""}${esc(g)}</b><small>${arr[0].cke?({f15:"formuła 2015 · ",f23:"formuła 2023 · ",f05:"stara formuła · "})[formOf(SHEET(arr[0].sh))]:""}${got}/${pts} pkt${all?" · wszystko przerobione":""}</small><span class="gbar"><i style="width:${Math.round(dn/arr.length*100)}%"></i></span></span><span class="dcnt" data-dc="${esc(g)}" aria-label="Przerobione ${dn} z ${arr.length}">${dn}/${arr.length}</span></summary>${arr.map(z=>{const r=S.tasks[z.id];return `<div class="wrow${isDone(z)?" done":""}" data-g="${esc(g)}"><label class="dchk"><input type="checkbox" data-done="${z.id}"${isDone(z)?" checked":""} aria-label="Przerobione: ${z.cke?"zad. "+esc(z.n):esc(z.src)}"></label><a class="wl" style="display:block;text-decoration:none;color:inherit" href="#zad/${z.id}"><div class="row between"><b>${z.cke?"Zad. "+esc(z.n):esc(z.src)}</b>${pozaChip(z)}${r?`<span class="chip ${r.score===z.max?"ok":"bad"}">${r.score}/${z.max}</span>`:`<span class="chip">${z.max} pkt</span>`}</div><p class="small muted" style="margin-top:2px">${esc(askOf(z).slice(0,110))}${askOf(z).length>110?"…":""}</p></a></div>`}).join("")}</details>`}
+ for(const g in groups){const arr=groups[g],pts=arr.reduce((s,z)=>s+z.max,0),got=arr.reduce((s,z)=>s+((recOf(z)||{}).score||0),0),dn=arr.filter(isDone).length,all=dn===arr.length;
+  h+=`<details class="panel grp${all?" alldone":""}" data-k="g:${esc(g)}"${Object.keys(groups).length<3&&!all?" open":""}><summary><span class="gt"><b>${all?"✓ ":""}${esc(g)}</b><small>${arr[0].cke?({f15:"formuła 2015 · ",f23:"formuła 2023 · ",f05:"stara formuła · "})[formOf(SHEET(arr[0].sh))]:""}${got}/${pts} pkt${all?" · wszystko przerobione":""}</small><span class="gbar"><i style="width:${Math.round(dn/arr.length*100)}%"></i></span></span><span class="dcnt" data-dc="${esc(g)}" aria-label="Przerobione ${dn} z ${arr.length}">${dn}/${arr.length}</span></summary>${arr.map(z=>{const r=recOf(z);return `<div class="wrow${isDone(z)?" done":""}" data-g="${esc(g)}"><label class="dchk"><input type="checkbox" data-done="${z.id}"${isDone(z)?" checked":""} aria-label="Przerobione: ${z.cke?"zad. "+esc(z.n):esc(z.src)}"></label><a class="wl" style="display:block;text-decoration:none;color:inherit" href="#zad/${z.id}"><div class="row between"><b>${z.cke?"Zad. "+esc(z.n):esc(z.src)}</b>${pozaChip(z)}${dupChip(z)}${r?`<span class="chip ${r.score===z.max?"ok":"bad"}">${r.score}/${z.max}</span>`:`<span class="chip">${z.max} pkt</span>`}</div><p class="small muted" style="margin-top:2px">${esc(askOf(z).slice(0,110))}${askOf(z).length>110?"…":""}</p></a></div>`}).join("")}</details>`}
  return h+`</div>`}
 /* ---------- moje materiały: treść + zdjęcia ---------- */
 function myBox(id){const t=noteTxt("tq_"+id),ph=(S.photos[id]||[]).filter(p=>!p.x);
@@ -895,7 +911,7 @@ function buildPlan(min,o){o=o||{};const c=CFG[min]||CFG[25],today=dayNum();let i
  const qa=tops.flatMap(quizOf);
  const qd=qa.filter(x=>{const r=S.quiz[x.id];return r&&r.due<=today}),qn=qa.filter(x=>!S.quiz[x.id]);
  let qz=shuffle(qd).concat(shuffle(qn)).slice(0,c.qz);
- const tdz=tops.map(tDz),zd=ZADANIA.filter(z=>(z.topic?tops.includes(z.topic):tdz.includes(z.dz))&&z.type==="closed"&&(!S.tasks[z.id]||(S.errors[z.id]&&S.errors[z.id].due<=today))).sort((a,b)=>rankOf(a)-rankOf(b)).slice(0,c.zd);
+ const tdz=tops.map(tDz),zd=ZADANIA.filter(z=>(z.topic?tops.includes(z.topic):tdz.includes(z.dz))&&!dupHidden(z)&&z.type==="closed"&&(!S.tasks[z.id]||(S.errors[z.id]&&S.errors[z.id].due<=today))).sort((a,b)=>rankOf(a)-rankOf(b)).slice(0,c.zd);
  return {intro,due,nw,qz,zd,tops}}
 function qItem(x){const it={k:"quiz",x};
  if(x.k==="abcd"||x.k==="luka")it.opts=shuffle(x.o.map((t,i)=>({t,ok:i===x.a})));
