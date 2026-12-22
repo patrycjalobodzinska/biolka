@@ -575,7 +575,10 @@ const readyT=()=>TEMATY.filter(t=>(DZIALY.find(d=>d.id===t.dzial)||{}).ready);
 const nextTopic=()=>readyT().find(t=>!S.read[t.id])||null;
 const tName=id=>id==="err"?"z moich błędów":id.startsWith("gim_")?((GIM.find(g=>"gim_"+g.id===id)||{}).t||""):id.startsWith("wp_")?"Wiedza z matury: "+podName(id.split("_")[1],id.split("_")[2]):id.startsWith("wm_")?wmName(id.slice(3)):(TEMATY.find(t=>t.id===id)||{}).name||"";
 const tDz=tid=>(TEMATY.find(t=>t.id===tid)||{}).dzial;
-const topicTasks=tid=>ZADANIA.filter(z=>(z.topic===tid||(!z.topic&&z.dz===tDz(tid)))&&!dupHidden(z)).sort((a,b)=>rankOf(a)-rankOf(b));
+const TPOD={t6:["a"],t7:["b"],t1:["a"],t2:["b"],t3:["c"],t4:["d"],t5:["e"],t9:["b"],t13:["d"],t14:["b"],t15:["a"],t16:["d"],t17:["c"],t18:["e"]},TT={};
+const topicTasks=tid=>{if(TT[tid])return TT[tid];const dz=tDz(tid),pc=TPOD[tid]||[];
+ const inT=z=>{if(z.topic)return z.topic===tid;if(dzOf(z)!==dz)return false;const po=podOf(z);if(po.some(k=>pc.includes(k)))return true;return (CKE_W[z.id]||{}).t===tid};
+ return TT[tid]=ZADANIA.filter(z=>!dupHidden(z)&&inT(z)).sort((a,b)=>rankOf(a)-rankOf(b))};
 /* postęp tematu = zadania maturalne CKE oznaczone jako przerobione */
 function tProg(tid){const L=topicTasks(tid).filter(z=>z.cke),d=L.filter(isDone).length;return {d,n:L.length,p:L.length?d/L.length:0}}
 const tRing=tid=>{const g=tProg(tid);return ring(g.p,g.n?null:"–")};
