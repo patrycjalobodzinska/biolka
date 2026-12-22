@@ -488,7 +488,7 @@ const wmName=did=>"Wiedza z matury: "+((DZIALY.find(d=>d.id===did)||{}).name||""
 function addWiedza(){const seen={};for(const g of GIM)if(g.f)FISZKI["gim_"+g.id]=g.f.map(([q,a])=>[q,a]);
  for(const z of ZADANIA){const w=CKE_W[z.id];if(!w||!w.f)continue;ZR[z.id]=[z.src,""];
   for(const [q,a] of w.f){const c=[q,a,z.id];
-   for(const k of [w.t&&TEMATY.some(t=>t.id===w.t)?w.t:"","wm_"+z.dz]){if(!k)continue;const sk=k+"|"+q;if(seen[sk])continue;seen[sk]=1;(FISZKI[k]=FISZKI[k]||[]).push(c)}}}}
+   for(const k of [w.t&&TEMATY.some(t=>t.id===w.t)?w.t:"","wm_"+z.dz,podOf(z)[0]?"wp_"+z.dz+"_"+podOf(z)[0]:""]){if(!k)continue;const sk=k+"|"+q;if(seen[sk])continue;seen[sk]=1;(FISZKI[k]=FISZKI[k]||[]).push(c)}}}}
 function applyBook(){for(const k in FISZKI)delete FISZKI[k];for(const k in QUIZ)delete QUIZ[k];for(const t in BOOK){if(BOOK[t].fiszki)FISZKI[t]=BOOK[t].fiszki.slice();if(BOOK[t].quiz)QUIZ[t]=BOOK[t].quiz}
  addWiedza()}
 async function bkClear(){BOOK={};applyBook();for(const k in BKU){URL.revokeObjectURL(BKU[k]);delete BKU[k]}try{await idbDelPrefix("bk:")}catch(e){}}
@@ -572,13 +572,13 @@ for(let n=14;n<=80;n++)if(!ZR["v"+n])ZR["v"+n]=["Vademecum Nowa Era, s. "+n,""];
 const srcH=k=>{const z=ZR[k];if(!z)return "";return z[1]?`<a class="src" target="_blank" rel="noopener" href="${z[1]}">Źródło: ${esc(z[0])}</a>`:`<span class="src">Źródło: ${esc(z[0])}</span>`};
 const readyT=()=>TEMATY.filter(t=>(DZIALY.find(d=>d.id===t.dzial)||{}).ready);
 const nextTopic=()=>readyT().find(t=>!S.read[t.id])||null;
-const tName=id=>id==="err"?"z moich błędów":id.startsWith("gim_")?((GIM.find(g=>"gim_"+g.id===id)||{}).t||""):id.startsWith("wm_")?wmName(id.slice(3)):(TEMATY.find(t=>t.id===id)||{}).name||"";
+const tName=id=>id==="err"?"z moich błędów":id.startsWith("gim_")?((GIM.find(g=>"gim_"+g.id===id)||{}).t||""):id.startsWith("wp_")?"Wiedza z matury: "+podName(id.split("_")[1],id.split("_")[2]):id.startsWith("wm_")?wmName(id.slice(3)):(TEMATY.find(t=>t.id===id)||{}).name||"";
 const tDz=tid=>(TEMATY.find(t=>t.id===tid)||{}).dzial;
 const topicTasks=tid=>ZADANIA.filter(z=>(z.topic===tid||(!z.topic&&z.dz===tDz(tid)))&&!dupHidden(z)).sort((a,b)=>rankOf(a)-rankOf(b));
 /* postęp tematu = zadania maturalne CKE oznaczone jako przerobione */
 function tProg(tid){const L=topicTasks(tid).filter(z=>z.cke),d=L.filter(isDone).length;return {d,n:L.length,p:L.length?d/L.length:0}}
 const tRing=tid=>{const g=tProg(tid);return ring(g.p,g.n?null:"–")};
-function cardsOf(tid){return (FISZKI[tid]||[]).map(c=>({id:tid+"_"+hk(c[0]),t:tid,q:c[0],a:c[1],s:c[2]}))}
+function cardsOf(tid){const b=tid.startsWith("wp_")?"wm_"+tid.split("_")[1]:tid;return (FISZKI[tid]||[]).map(c=>({id:b+"_"+hk(c[0]),t:tid,q:c[0],a:c[1],s:c[2]}))}
 function quizOf(tid){return (QUIZ[tid]||[]).map((x,i)=>Object.assign({id:tid+"_q"+i,t:tid},x))}
 function mastery(tid){let s=0,n=0;
  for(const c of cardsOf(tid)){const r=S.cards[c.id];n++;if(r)s+=r.box>=2?1:r.box>=1?.5:0}
@@ -735,15 +735,19 @@ function ckKey(z){return `${ckBlocks(z.s.key,z.id+":k",false)}${z.s.req.length?`
 window.ckHide=k=>{S.notes["hid_"+k]={t:noteTxt("hid_"+k)?"":"1",at:Date.now()};save();render()};
 const wzList=w=>`<ul>${w.w.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${w.h?`<p class="hint">👉 ${esc(w.h)}</p>`:""}`;
 function wzBox(z){const w=CKE_W[z.id];if(!w)return "";return `<details class="ncard wz"><summary>💡 Wiedza do zadania</summary><div class="bd">${wzList(w)}</div></details>`}
-function vWiedza(did){const subs=d=>ZADANIA.filter(z=>z.cke&&z.dz===d&&CKE_W[z.id]);
+function vWiedza(did,pod){const subs=d=>ZADANIA.filter(z=>z.cke&&z.dz===d&&CKE_W[z.id]&&!dupHidden(z)).sort((a,b)=>rankOf(a)-rankOf(b));
  if(!did)return `<div class="stack"><h1>Wiedza z matury</h1><p class="muted">Fakty, które trzeba mieć w głowie, żeby rozwiązać zadania CKE – zebrane ze wszystkich arkuszy, po działach. Z każdego działu są też fiszki.</p>`+
   DZIALY.filter(d=>subs(d.id).length).map(d=>{const l=subs(d.id),cs=cardsOf("wm_"+d.id),kn=cs.filter(c=>{const r=S.cards[c.id];return r&&r.box>=2}).length;
    return `<a class="tcard" href="#wiedza/${d.id}">${ring(cs.length?kn/cs.length:0)}<div class="tx"><h3>${esc(d.name)}</h3><p class="small muted">${l.length} zadań · ${kn}/${cs.length} fiszek opanowanych</p></div><span aria-hidden="true">›</span></a>`}).join("")+`</div>`;
  const d=DZIALY.find(x=>x.id===did);if(!d)return vWiedza();const l=subs(did),cs=cardsOf("wm_"+did);
  let h=`<button class="back" data-on="location.hash='wiedza'">‹ Wiedza z matury</button><p class="small muted">Wiedza z matury</p><h2>${esc(d.name)}</h2><div class="stack" style="margin-top:14px">
- <button class="btn block big" data-on="startFc('wm_${did}')">Ćwicz fiszki z tego działu (${cs.length}) ▸</button><p class="small muted">Stuknij zadanie, żeby zobaczyć potrzebną wiedzę.</p><div>`;
- for(const z of l)h+=`<details class="ncard wz"><summary><span><span class="small muted" style="display:block;font-weight:600">${esc(z.src)}</span>${esc(z.ask.length>140?z.ask.slice(0,140)+"…":z.ask)}</span></summary><div class="bd">${wzList(CKE_W[z.id])}<a class="chip" style="margin-top:10px;text-decoration:none" href="#zad/${z.id}">Otwórz zadanie ›</a></div></details>`;
- return h+`</div></div>`}
+ <button class="btn block big" data-on="startFc('wm_${did}')">Ćwicz fiszki z tego działu (${cs.length}) ▸</button><p class="small muted">Każda karta to jedna rzecz do zapamiętania. Stuknij, żeby zobaczyć fakty, a pod nimi zadanie, z którego pochodzą.</p>`;
+ const wq=w=>{const q=(w.f&&w.f[0]&&w.f[0][0])||(w.w&&w.w[0])||"";return q.length>160?q.slice(0,160)+"…":q};
+ const card=z=>{const w=CKE_W[z.id];return `<details class="ncard wz"><summary><span>${esc(wq(w))}<span class="small muted" style="display:block;font-weight:600;margin-top:2px">${esc(z.src)}</span></span></summary><div class="bd">${wzList(w)}<a class="chip" style="margin-top:10px;text-decoration:none" href="#zad/${z.id}">Otwórz zadanie ›</a></div></details>`};
+ const T=POD.t[did]||[],rest=l.filter(z=>!podOf(z).length);
+ for(const [k,nm] of T){const g=l.filter(z=>podOf(z)[0]===k);if(!g.length)continue;h+=`<details class="panel" data-k="wz:${did}:${k}"><summary style="cursor:pointer;font-weight:700">${esc(nm)} <span class="small muted">· ${g.length}</span></summary><div style="margin-top:8px">${cardsOf("wp_"+did+"_"+k).length?`<button class="btn block ghost" style="margin-bottom:8px" data-on="startFc('wp_${did}_${k}')">Fiszki: ${esc(nm)} (${cardsOf("wp_"+did+"_"+k).length}) ▸</button>`:""}${g.map(card).join("")}</div></details>`}
+ if(rest.length)h+=`<div>${rest.map(card).join("")}</div>`;
+ return h+`</div>`}
 function formNote(z){const fk=formOf(SHEET(z.sh)),f=f23Of(z);
  if(fk==="f15")return `<p class="small" style="margin-top:6px"><span class="chip ok">✓ Twoja formuła (2015)</span></p>`;
  if(fk==="f23")return `<p class="small" style="margin-top:6px"><span class="chip${f?(f.s==="tak"?" ok":" gold"):""}">${f?(f.s==="tak"?"✓ Obowiązuje też w formule 2015":f.s==="nie"?"Brak w formule 2015":"Częściowo w formule 2015"):"Formuła 2023"}</span> <span class="muted">${f?esc(f.w):"Zadanie z nowej formuły. Format arkusza jest inny, ale większość treści obowiązuje też w formule 2015."}</span></p>`;
@@ -798,6 +802,7 @@ function vDz(did,pod){const d=DZIALY.find(x=>x.id===did);if(!d)return vTematy();
  let h=pod?`<button class="back" data-on="location.hash='dz/${did}'">‹ ${esc(d.name)}</button><p class="small muted">Zadania maturalne z podrozdziału</p><h2>${esc(podName(did,pod))}</h2>`:`<button class="back" data-on="location.hash='tematy'">‹ Tematy</button><p class="small muted">Zadania maturalne z działu</p><h2>${esc(d.name)}</h2>`;
  h+=`<div class="stack" style="margin-top:14px">`;
  if((POD.t[did]||[]).length)h+=`<section class="panel"><h3 style="margin-bottom:8px">Podrozdziały</h3>${pod?`<a class="chip" style="margin:0 6px 6px 0;text-decoration:none" href="#dz/${did}">Cały dział <span class="small">${all.filter(isDone).length}/${all.length}</span></a>`:""}${podChips(did,all.filter(z=>z.cke),pod)}</section>`;
+ if(pod&&cardsOf("wp_"+did+"_"+pod).length)h+=`<button class="btn block" data-on="startFc('wp_${did}_${pod}')">Fiszki z wiedzy do tych zadań (${cardsOf("wp_"+did+"_"+pod).length}) ▸</button>`;
  if(!pod)h+=`<button class="btn block ghost" data-on="newMy('${did}')">＋ Dodaj własne zadanie (treść, zdjęcie, odpowiedź)</button>`;
  if(mine.length)h+=`<section class="panel"><h3>Moje zadania</h3>${mine.map(([k,v])=>`<a class="wl" style="display:block;text-decoration:none;color:inherit" href="#zad/${k}"><b>${esc(v.title||"Bez tytułu")}</b><p class="small muted">${(S.photos[k]||[]).filter(p=>!p.x).length} zdj. ${v.q?"· "+esc(v.q.slice(0,60)):""}</p></a>`).join("")}</section>`;
  const groups={};list.sort((a,b)=>rankOf(a)-rankOf(b));list.forEach(z=>{const g=z.cke?SHEET(z.sh).name:"Vademecum i inne";(groups[g]=groups[g]||[]).push(z)});
