@@ -94,6 +94,7 @@ button{font:inherit;color:inherit}
 /* topics */
 .tcard{display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;padding:14px;border-radius:16px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
 .tcard+.tcard{margin-top:8px}
+.tnav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.tnav .btn{gap:8px;justify-content:space-between;min-width:0;padding-left:12px;padding-right:12px}.tnav .small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
 .tcard .tx{flex:1;min-width:0}
 .dzh{display:flex;justify-content:space-between;align-items:baseline;margin:22px 2px 10px}
 .locked{opacity:.6;padding:12px 14px;border:1px dashed var(--line);border-radius:16px}
@@ -574,6 +575,9 @@ const nextTopic=()=>readyT().find(t=>!S.read[t.id])||null;
 const tName=id=>id==="err"?"z moich błędów":id.startsWith("gim_")?((GIM.find(g=>"gim_"+g.id===id)||{}).t||""):id.startsWith("wm_")?wmName(id.slice(3)):(TEMATY.find(t=>t.id===id)||{}).name||"";
 const tDz=tid=>(TEMATY.find(t=>t.id===tid)||{}).dzial;
 const topicTasks=tid=>ZADANIA.filter(z=>(z.topic===tid||(!z.topic&&z.dz===tDz(tid)))&&!dupHidden(z)).sort((a,b)=>rankOf(a)-rankOf(b));
+/* postęp tematu = zadania maturalne CKE oznaczone jako przerobione */
+function tProg(tid){const L=topicTasks(tid).filter(z=>z.cke),d=L.filter(isDone).length;return {d,n:L.length,p:L.length?d/L.length:0}}
+const tRing=tid=>{const g=tProg(tid);return ring(g.p,g.n?null:"–")};
 function cardsOf(tid){return (FISZKI[tid]||[]).map(c=>({id:tid+"_"+hk(c[0]),t:tid,q:c[0],a:c[1],s:c[2]}))}
 function quizOf(tid){return (QUIZ[tid]||[]).map((x,i)=>Object.assign({id:tid+"_q"+i,t:tid},x))}
 function mastery(tid){let s=0,n=0;
@@ -644,16 +648,18 @@ function vTematy(){
   const when=f.getDate()+"."+String(f.getMonth()+1).padStart(2,"0")+"–"+t.getDate()+"."+String(t.getMonth()+1).padStart(2,"0");
   if(!d.ready){h+=`<div class="locked row between"><span><b>${esc(d.name)}</b><br><span class="small muted">Treści pojawią się przed startem działu</span></span><span class="small muted">${when}</span></div>${dzBtn(d.id)}${chOf(d.id).length?`<div style="margin:8px 0 4px">${chOf(d.id).map(c=>`<a class="chip" style="margin:0 6px 6px 0;text-decoration:none" data-vid="${c.s},${c.e}" href="${yt(c.s)}">▶ ${esc(c.n)} · ${hms(c.s)}</a>`).join("")}</div>`:""}`;continue}
   h+=`<div class="dzh"><h3>${esc(d.name)}</h3><span class="small muted">${when}</span></div><a class="btn block ghost" style="margin-bottom:8px;justify-content:space-between" href="#quiz/${d.id}"><span>🎯 Quiz z całego działu</span><span>›</span></a>${dzBtn(d.id)}`+chOf(d.id).map(c=>`<a class="chip" style="margin:0 6px 8px 0;text-decoration:none" data-vid="${c.s},${c.e}" href="${yt(c.s)}">▶ ${esc(c.n)} · ${hms(c.s)}</a>`).join("");
-  for(const tp of TEMATY.filter(x=>x.dzial===d.id)){const m=mastery(tp.id),n=(FISZKI[tp.id]||[]).length;
-   h+=`<a class="tcard" href="#t/${tp.id}/podrecznik">${ring(m)}<div class="tx"><h3>${esc(tp.name)}</h3><p class="small muted">${S.read[tp.id]?`${known(tp.id)}/${n} fiszek opanowanych`:`${n} fiszek · ${(QUIZ[tp.id]||[]).length} pytań · ${topicTasks(tp.id).length} zadań`}</p></div><span aria-hidden="true">›</span></a>`}}
+  for(const tp of TEMATY.filter(x=>x.dzial===d.id)){const g=tProg(tp.id);
+   h+=`<a class="tcard" id="tc-${tp.id}" href="#t/${tp.id}/podrecznik">${tRing(tp.id)}<div class="tx"><h3>${esc(tp.name)}</h3><p class="small muted">${g.n?`${g.d}/${g.n} ${plural(g.n,"zadanie maturalne","zadań maturalnych","zadań maturalnych")} przerobione`:"Brak zadań maturalnych"}</p></div><span aria-hidden="true">›</span></a>`}}
  return h+arkList()+`</div>`}
 
+function tNav(tid,tab){const L=readyT(),i=L.findIndex(x=>x.id===tid),a=L[i-1],b=L[i+1];if(i<0)return "";
+ return `<div class="tnav">${a?`<a class="btn ghost" href="#t/${a.id}/${tab}"><span>‹</span><span class="small">${esc(a.name)}</span></a>`:"<span></span>"}${b?`<a class="btn ghost" href="#t/${b.id}/${tab}" style="text-align:right"><span class="small">${esc(b.name)}</span><span>›</span></a>`:"<span></span>"}</div>`}
 function vTemat(tid,tab){
  const t=TEMATY.find(x=>x.id===tid);if(!t)return vTematy();tab=tab||"podrecznik";if(tab==="notatka"||tab==="tabele")tab="podrecznik";
  if(!S.read[tid]){S.read[tid]=true;save()}
  const tabs=[["podrecznik","Podręcznik"],["fiszki","Fiszki"],["quiz","Quiz"],["ryciny","Ryciny"],["zadania","Zadania"]];
  let h=`<button class="back" data-on="location.hash='tematy'">‹ Tematy</button>
- <div class="row between" style="margin:2px 0 12px"><div style="flex:1;min-width:0"><p class="small muted">${esc((DZIALY.find(d=>d.id===t.dzial)||{}).name||"")}</p><h2>${esc(t.name)}</h2></div>${ring(mastery(tid))}</div>
+ ${tNav(tid,tab)}<div class="row between" style="margin:2px 0 12px"><div style="flex:1;min-width:0"><p class="small muted">${esc((DZIALY.find(d=>d.id===t.dzial)||{}).name||"")}</p><h2>${esc(t.name)}</h2></div>${tRing(tid)}</div>
  ${sess&&!sess.done&&!sess.empty?`<a class="btn block" href="#sesja" style="margin-bottom:12px">Wróć do sesji (${sess.i}/${sess.items.length}) ▸</a>`:""}
  ${vidPanel(tid,t.dzial)}<div style="height:12px"></div>
  <div class="tabs2" role="group" aria-label="Części tematu">${tabs.map(([k,l])=>`<button aria-pressed="${k===tab}" data-on="location.hash='t/${tid}/${k}'">${l}</button>`).join("")}</div><div class="stack" style="margin-top:14px">`;
@@ -683,7 +689,7 @@ function vTemat(tid,tab){
  if(tab==="zadania"){h+=`<p class="small muted">Zadania CKE mają link do arkusza i zasad oceniania. Ćwiczenia z vademecum rozwiązujesz w książce.</p>`;
   for(const z of topicTasks(tid)){const r=S.tasks[z.id];h+=`<a class="tcard" href="#zad/${z.id}"><div class="tx"><div class="row between"><span class="small" style="font-weight:700">${esc(z.src)}</span>${r?`<span class="chip ${r.score===z.max?"ok":"bad"}">${r.score}/${z.max} pkt</span>`:`<span class="chip">${z.max} pkt</span>`}</div><p class="small muted" style="margin-top:4px">${esc(z.ask)}</p>${noteTxt(z.id)?`<p class="small" style="margin-top:4px">📝 ${esc(noteTxt(z.id))}</p>`:""}</div></a>`}}
  if(tab!=="quiz")h+=`<button class="btn block big" style="margin-top:18px" data-on="startTopic('${tid}')">Ćwicz ten temat ▸</button>`;
- return h+`</div>`}
+ return h+tNav(tid,tab)+`</div>`}
 
 let rv=null;
 function vZad(id){
@@ -1145,7 +1151,8 @@ document.addEventListener("click",e=>{const sm=e.target.closest("summary");if(!s
  an.onfinish=()=>{d._an=null;d.style.overflow="";if(!opening)d.open=false};an.oncancel=()=>{d._an=null;d.style.overflow=""}});
 window.addEventListener("hashchange",e=>{closeVid();const o=decodeURIComponent((new URL(e.oldURL).hash||"#dzis").slice(1)),n=decodeURIComponent((location.hash||"#dzis").slice(1));
  SCR[o]=window.scrollY;if(n.startsWith("zad/")&&!o.startsWith("zad/"))zFrom=o;if(!n.startsWith("zad/"))rv=null;render();
- if(!n.startsWith("sesja"))window.scrollTo(0,o.startsWith("zad/")&&!n.startsWith("zad/")?SCR[n]||0:0)});
+ const tc=n==="tematy"&&o.startsWith("t/")&&document.getElementById("tc-"+o.split("/")[1]);
+ if(tc)tc.scrollIntoView({block:"center"});else if(!n.startsWith("sesja"))window.scrollTo(0,o.startsWith("zad/")&&!n.startsWith("zad/")?SCR[n]||0:0)});
 document.addEventListener("click",e=>{const el=e.target.closest("[data-on]");if(!el||el.disabled)return;const c=el.getAttribute("data-on");let m;
  if((m=c.match(/^location\.hash='(.*)'$/))){location.hash=m[1];return}
  if((m=c.match(/^(\w+)\((.*)\)$/))){const args=m[2]?m[2].split(",").map(x=>{x=x.trim();return /^'.*'$/.test(x)?x.slice(1,-1):Number(x)}):[];const f=window[m[1]];if(typeof f==="function")f(...args)}});
