@@ -237,8 +237,8 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
 /* nav */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:20}
 body.sess nav.tabs{display:none}
-nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}
-nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 10px;text-decoration:none;color:var(--muted);font-size:.74rem;font-weight:700;position:relative;min-height:56px}
+nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(7,1fr)}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 10px;text-decoration:none;color:var(--muted);font-size:.68rem;font-weight:700;position:relative;min-height:56px;letter-spacing:-.01em}
 nav.tabs a svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav.tabs a[aria-current="page"]{color:var(--accent)}
 .badge{position:absolute;top:4px;left:calc(50% + 6px);background:var(--bad);color:#fff;border-radius:99px;font-size:.68rem;padding:1px 6px}
@@ -299,6 +299,7 @@ nav.tabs a[aria-current="page"]{color:var(--accent)}
 <a href="#postepy" data-v="postepy"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>Postępy</a>
 <a href="#wiedza" data-v="wiedza"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>Wiedza</a>
 <a href="#notatki" data-v="notatki"><svg viewBox="0 0 24 24"><path d="M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6"/></svg>Notatki</a>
+<a href="#kardynaly" data-v="kardynaly"><svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M7 7h10M7 17h6"/></svg>Kardynały</a>
 <a href="#bledy" data-v="bledy"><svg viewBox="0 0 24 24"><path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="9"/></svg>Błędy<span id="bb"></span></a>
 </div></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -493,7 +494,7 @@ async function idbDelPrefix(pre){const d=await idb();return new Promise(res=>{co
 /* wiedza do zadań CKE (cke/wiedza.js): sekcja w zadaniu, zakładka Wiedza, fiszki */
 const CKE_W=window.CKE_W||{};const GIM=window.CKE_GIM||[];
 const wmName=did=>"Wiedza z matury: "+((DZIALY.find(d=>d.id===did)||{}).name||"");
-function addWiedza(){const seen={};for(const d in BL){FISZKI["bl_"+d]=BL[d].map(e=>[e.zle,e.dobrze+"\n"+e.dlaczego]);for(const [k] of POD.t[d]||[]){const l=BL[d].filter(e=>e.pod.includes(k));if(l.length)FISZKI["bl_"+d+"_"+k]=l.map(e=>[e.zle,e.dobrze+"\n"+e.dlaczego])}}for(const g of GIM)if(g.f)FISZKI["gim_"+g.id]=g.f.map(([q,a])=>[q,a]);
+function addWiedza(){const seen={};FISZKI.bl_all=[];for(const d in BL){FISZKI.bl_all.push(...BL[d].map(e=>[e.zle,e.dobrze+"\n"+e.dlaczego]));FISZKI["bl_"+d]=BL[d].map(e=>[e.zle,e.dobrze+"\n"+e.dlaczego]);for(const [k] of POD.t[d]||[]){const l=BL[d].filter(e=>e.pod.includes(k));if(l.length)FISZKI["bl_"+d+"_"+k]=l.map(e=>[e.zle,e.dobrze+"\n"+e.dlaczego])}}for(const g of GIM)if(g.f)FISZKI["gim_"+g.id]=g.f.map(([q,a])=>[q,a]);
  for(const z of ZADANIA){const w=CKE_W[z.id];if(!w||!w.f)continue;ZR[z.id]=[z.src,""];
   for(const [q,a] of w.f){const c=[q,a,z.id];
    for(const k of [w.t&&TEMATY.some(t=>t.id===w.t)?w.t:"","wm_"+z.dz,podOf(z)[0]?"wp_"+z.dz+"_"+podOf(z)[0]:""]){if(!k)continue;const sk=k+"|"+q;if(seen[sk])continue;seen[sk]=1;(FISZKI[k]=FISZKI[k]||[]).push(c)}}}}
@@ -580,7 +581,7 @@ for(let n=14;n<=80;n++)if(!ZR["v"+n])ZR["v"+n]=["Vademecum Nowa Era, s. "+n,""];
 const srcH=k=>{const z=ZR[k];if(!z)return "";return z[1]?`<a class="src" target="_blank" rel="noopener" href="${z[1]}">Źródło: ${esc(z[0])}</a>`:`<span class="src">Źródło: ${esc(z[0])}</span>`};
 const readyT=()=>TEMATY.filter(t=>(DZIALY.find(d=>d.id===t.dzial)||{}).ready);
 const nextTopic=()=>readyT().find(t=>!S.read[t.id])||null;
-const tName=id=>id==="err"?"z moich błędów":id.startsWith("gim_")?((GIM.find(g=>"gim_"+g.id===id)||{}).t||""):id.startsWith("bl_")?"Częste błędy: "+(id.split("_")[2]?podName(id.split("_")[1],id.split("_")[2]):((DZIALY.find(d=>d.id===id.split("_")[1])||{}).name||"")):id.startsWith("wp_")?"Wiedza z matury: "+podName(id.split("_")[1],id.split("_")[2]):id.startsWith("wm_")?wmName(id.slice(3)):(TEMATY.find(t=>t.id===id)||{}).name||"";
+const tName=id=>id==="err"?"z moich błędów":id.startsWith("gim_")?((GIM.find(g=>"gim_"+g.id===id)||{}).t||""):id==="bl_all"?"Kardynały":id.startsWith("bl_")?"Kardynały: "+(id.split("_")[2]?podName(id.split("_")[1],id.split("_")[2]):((DZIALY.find(d=>d.id===id.split("_")[1])||{}).name||"")):id.startsWith("wp_")?"Wiedza z matury: "+podName(id.split("_")[1],id.split("_")[2]):id.startsWith("wm_")?wmName(id.slice(3)):(TEMATY.find(t=>t.id===id)||{}).name||"";
 const tDz=tid=>(TEMATY.find(t=>t.id===tid)||{}).dzial;
 const TPOD={t6:["a"],t7:["b"],t1:["a"],t2:["b"],t3:["c"],t4:["d"],t5:["e"],t9:["b"],t13:["d"],t14:["b"],t15:["a"],t16:["d"],t17:["c"],t18:["e"]},TT={};
 const topicTasks=tid=>{if(TT[tid])return TT[tid];const dz=tDz(tid),pc=TPOD[tid]||[];
@@ -589,7 +590,7 @@ const topicTasks=tid=>{if(TT[tid])return TT[tid];const dz=tDz(tid),pc=TPOD[tid]|
 /* postęp tematu = zadania maturalne CKE oznaczone jako przerobione */
 function tProg(tid){const L=topicTasks(tid).filter(z=>z.cke),d=L.filter(isDone).length;return {d,n:L.length,p:L.length?d/L.length:0}}
 const tRing=tid=>{const g=tProg(tid);return ring(g.p,g.n?null:"–")};
-function cardsOf(tid){const b=tid.startsWith("wp_")?"wm_"+tid.split("_")[1]:tid;return (FISZKI[tid]||[]).map(c=>({id:b+"_"+hk(c[0]),t:tid,q:c[0],a:c[1],s:c[2]}))}
+function cardsOf(tid){const b=tid.startsWith("wp_")?"wm_"+tid.split("_")[1]:tid.startsWith("bl_")?"bl":tid;return (FISZKI[tid]||[]).map(c=>({id:b+"_"+hk(c[0]),t:tid,q:c[0],a:c[1],s:c[2]}))}
 function quizOf(tid){return (QUIZ[tid]||[]).map((x,i)=>Object.assign({id:tid+"_q"+i,t:tid},x))}
 function mastery(tid){let s=0,n=0;
  for(const c of cardsOf(tid)){const r=S.cards[c.id];n++;if(r)s+=r.box>=2?1:r.box>=1?.5:0}
@@ -917,12 +918,20 @@ window.gzCheck=id=>{const el=document.getElementById("gz-"+id);if(!el)return;
  el.querySelectorAll("tr[data-r]").forEach(tr=>{const c=tr.querySelector("input:checked");tr.className=c?(c.value===tr.dataset.r?"ok":"bad"):""});
  el.querySelectorAll(".gzo label").forEach(l=>{const c=l.querySelector("input").checked;l.className=l.dataset.r?"ok":(c?"bad":"")});
  el.querySelector(".gzk").hidden=false;S.done["gz_"+id]={v:1,at:Date.now()};save();el.classList.add("done")};
-function vNotatki(sub){
- if(sub&&sub.startsWith("bl_")){const did=sub.slice(3),d=DZIALY.find(x=>x.id===did),l=BL[did]||[];if(!d||!l.length)return vNotatki();const cs=cardsOf("bl_"+did),kn=cs.filter(c=>{const r=S.cards[c.id];return r&&r.box>=2}).length;
-  let h=`<button class="back" data-on="location.hash='notatki'">‹ Notatki</button><p class="small muted">Najczęstsze błędy</p><h2>${esc(d.name)}</h2><div class="stack" style="margin-top:14px"><p class="small muted">Przekreślone na czerwono – tak nie pisz. Na zielono – tak jest dobrze.</p><button class="btn block big" data-on="startFc('bl_${did}')">Ćwicz fiszki z błędów (${kn}/${cs.length} opanowanych) ▸</button>`;
+function vKardList(){const all=Object.values(BL).flat(),cs=cardsOf("bl_all"),kn=cs.filter(c=>{const r=S.cards[c.id];return r&&r.box>=2}).length;
+ let h=`<div class="stack"><h1>Kardynały</h1><p class="muted">Sformułowania i pomyłki, za które CKE nie daje punktu – z kluczy, sprawozdań CKE i typowych „kardynałów”. <s class="blz">Przekreślone</s> – tak nie pisz, <b class="bld">zielone</b> – tak jest dobrze.</p>
+ <button class="btn block big" data-on="startFc('bl_all')">Ćwicz wszystkie kardynały (${kn}/${cs.length} opanowanych) ▸</button>`;
+ h+=DZIALY.filter(d=>(BL[d.id]||[]).length).map(d=>{const c=cardsOf("bl_"+d.id),k=c.filter(x=>{const r=S.cards[x.id];return r&&r.box>=2}).length;return `<a class="tcard" href="#kardynaly/${d.id}">${ring(c.length?k/c.length:0)}<div class="tx"><h3>${esc(d.name)}</h3><p class="small muted">${BL[d.id].length} ${plural(BL[d.id].length,"kardynał","kardynały","kardynałów")} · ${k}/${c.length} opanowanych</p></div><span aria-hidden="true">›</span></a>`}).join("");
+ const ex=all.filter((e,i)=>i%9===0).slice(0,8);if(ex.length)h+=`<section class="panel"><h3 style="margin-bottom:6px">Na rozgrzewkę</h3>${ex.map(blH).join("")}</section>`;
+ return h+`</div>`}
+function vKard(did){if(!did)return vKardList();const d=DZIALY.find(x=>x.id===did),l=BL[did]||[];if(!d||!l.length)return vKardList();const cs=cardsOf("bl_"+did),kn=cs.filter(c=>{const r=S.cards[c.id];return r&&r.box>=2}).length;
+  let h=`<button class="back" data-on="location.hash='kardynaly'">‹ Kardynały</button><p class="small muted">Kardynały</p><h2>${esc(d.name)}</h2><div class="stack" style="margin-top:14px"><p class="small muted">Przekreślone na czerwono – tak nie pisz. Na zielono – tak jest dobrze.</p><button class="btn block big" data-on="startFc('bl_${did}')">Ćwicz kardynały z tego działu (${kn}/${cs.length} opanowanych) ▸</button>`;
   const T=POD.t[did]||[];for(const [k,nm] of T){const g=l.filter(e=>e.pod[0]===k);if(g.length)h+=`<section class="panel"><h3 style="margin-bottom:6px">${esc(nm)}</h3>${g.map(e=>blH(e)+((e.zad||[]).length?`<p class="small" style="margin:-4px 0 10px">${(e.zad||[]).slice(0,4).map(id=>`<a href="#zad/${id}">${esc(zSrc(id))}</a>`).join(" · ")}</p>`:"")).join("")}</section>`}
   const r=l.filter(e=>!T.some(([k])=>e.pod[0]===k));if(r.length)h+=`<section class="panel"><h3 style="margin-bottom:6px">Ogólne</h3>${r.map(blH).join("")}</section>`;
   return h+`</div>`}
+
+function vNotatki(sub){
+ if(sub&&sub.startsWith("bl_"))return vKard(sub.slice(3));
  if(sub){const g=GIM.find(x=>x.id===sub);if(!g)return vNotatki();const [,kn,n]=gimRing(g);
   return `<button class="back" data-on="location.hash='notatki'">‹ Notatki</button><p class="small muted">${g.id[0]==="p"?"Liceum, zakres podstawowy":"Gimnazjum (III etap)"} · obowiązuje w formule 2015</p><h2>${esc(g.t.replace(/^Liceum \(zakres podstawowy\) – /,""))}</h2><div class="stack" style="margin-top:14px">
   ${n?`<button class="btn block big" data-on="startFc('gim_${g.id}')">Ćwicz fiszki (${kn}/${n} opanowanych) ▸</button>`:""}<div>`+
@@ -935,7 +944,7 @@ function vNotatki(sub){
   for(const d of DZIALY){const l=wl.filter(z=>z.dz===d.id);if(!l.length)continue;
    h+=`<details class="panel" data-k="nb:${d.id}" open><summary style="cursor:pointer"><b>${esc(d.name)}</b> <span class="small muted">· ${l.length}</span></summary>`+l.map(z=>{const r=S.tasks[z.id];return `<details class="ncard wz"><summary><span><span class="small muted" style="display:block;font-weight:600">${esc(z.src)}${r?` · ${r.score}/${z.max} pkt`:""}</span>${esc(z.ask.length>140?z.ask.slice(0,140)+"…":z.ask)}</span></summary><div class="bd">${wzList(CKE_W[z.id])}${wzKey(z)}<a class="chip" style="margin-top:10px;text-decoration:none" href="#zad/${z.id}">Otwórz zadanie ›</a></div></details>`}).join("")+`</details>`}}
  const sec=(lab,arr)=>arr.length?`<div class="dzh"><h3>${lab}</h3></div>`+arr.map(g=>{const [p,kn,n]=gimRing(g);return `<a class="tcard" href="#notatki/${g.id}">${ring(p)}<div class="tx"><h3>${esc(g.t.replace(/^Liceum \(zakres podstawowy\) – /,""))}</h3><p class="small muted">${g.reqs.length} ${plural(g.reqs.length,"wymaganie","wymagania","wymagań")} · ${kn}/${n} fiszek${(g.ck||[]).length+(g.z||[]).length?` · ${(g.ck||[]).length+(g.z||[]).length} zadań`:""}</p></div><span aria-hidden="true">›</span></a>`}).join(""):"";
- if(Object.keys(BL).length)h+=`<div class="dzh"><h3>⚠️ Najczęstsze błędy</h3></div><p class="small muted" style="margin:-4px 0 8px">Sformułowania, za które CKE nie daje punktu, np. <s class="blz">wytwarzanie energii</s> → <b class="bld">uwalnianie energii</b>.</p>`+DZIALY.filter(d=>(BL[d.id]||[]).length).map(d=>{const cs=cardsOf("bl_"+d.id),kn=cs.filter(c=>{const r=S.cards[c.id];return r&&r.box>=2}).length;return `<a class="tcard" href="#notatki/bl_${d.id}">${ring(cs.length?kn/cs.length:0)}<div class="tx"><h3>${esc(d.name)}</h3><p class="small muted">${BL[d.id].length} ${plural(BL[d.id].length,"błąd","błędy","błędów")} · ${kn}/${cs.length} opanowanych</p></div><span aria-hidden="true">›</span></a>`}).join("");
+ if(Object.keys(BL).length)h+=`<a class="tcard" href="#kardynaly"><div class="tx"><h3>⚠️ Kardynały</h3><p class="small muted">Sformułowania, za które CKE nie daje punktu – osobna zakładka</p></div><span aria-hidden="true">›</span></a>`;
  h+=sec("Gimnazjum (III etap)",GIM.filter(g=>g.id[0]==="g"))+sec("Liceum – zakres podstawowy",GIM.filter(g=>g.id[0]==="p"));
  return h+`</div>`}
 function vBledy(){
@@ -1117,6 +1126,7 @@ function render(){
  else if(p[0]==="bledy"){html=vBledy();v="bledy"}
  else if(p[0]==="wiedza"){html=vWiedza(p[1]);v="wiedza"}
  else if(p[0]==="notatki"){html=vNotatki(p[1]);v="notatki"}
+ else if(p[0]==="kardynaly"){html=vKard(p[1]);v="kardynaly"}
  else html=vDzis();
  $("#app").innerHTML=html;openRestore();
  document.querySelectorAll("nav.tabs a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
