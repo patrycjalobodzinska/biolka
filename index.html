@@ -328,6 +328,7 @@ nav.tabs a[aria-current="page"]{color:var(--accent)}
 <script src="cke/bledy.js"></script>
 <script src="cke/kz.js"></script>
 <script src="cke/klucz.js"></script>
+<script src="cke/pojecia.js"></script>
 <script>
 const ZR={
 v26:["Vademecum Nowa Era, s. 26",""],v27:["Vademecum Nowa Era, s. 27",""],v28:["Vademecum Nowa Era, s. 28",""],v29:["Vademecum Nowa Era, s. 29",""],v30:["Vademecum Nowa Era, s. 30",""],v31:["Vademecum Nowa Era, s. 31",""],v32:["Vademecum Nowa Era, s. 32",""],v33:["Vademecum Nowa Era, s. 33",""],v34:["Vademecum Nowa Era, s. 34",""],v35:["Vademecum Nowa Era, s. 35",""],v36:["Vademecum Nowa Era, s. 36",""],v37:["Vademecum Nowa Era, s. 37",""],v38:["Vademecum Nowa Era, s. 38",""],v39:["Vademecum Nowa Era, s. 39",""],v40:["Vademecum Nowa Era, s. 40",""],v41:["Vademecum Nowa Era, s. 41",""],v42:["Vademecum Nowa Era, s. 42",""],v43:["Vademecum Nowa Era, s. 43",""],v44:["Vademecum Nowa Era, s. 44",""],v45:["Vademecum Nowa Era, s. 45",""],v14:["Vademecum Nowa Era, s. 14",""],v15:["Vademecum Nowa Era, s. 15",""],v18:["Vademecum Nowa Era, s. 18",""],
@@ -438,6 +439,11 @@ const KZ=window.CKE_KZ||{},BLID=id=>{const [d,i]=id.split("_");return (BL[d]||[]
 const blOfZ=z=>{const st=new Set(),nw=[],seen=new Set();for(const id of (DUPOF[z.id]||[z.id])){const k=KZ[id];if(!k){for(const e of BLOF[id]||[])st.add(e);continue}for(const b of k.b||[]){const e=BLID(b);if(e)st.add(e)}for(const e of k.n||[])if(!seen.has(e.zle)){seen.add(e.zle);nw.push(e)}}return [...nw,...st]};
 const blH=e=>`<div class="bl"><p class="blz"><s>${esc(e.zle)}</s></p><p class="bld">✓ ${esc(e.dobrze)}</p><p class="small muted">${esc(e.dlaczego)}</p></div>`;
 const blBox=(l,title,open,fc)=>l.length?`<details class="panel blp"${open?" open":""}><summary>⚠️ ${title} <span class="small muted">· ${l.length}</span></summary>${fc?`<button class="btn block ghost" style="margin:8px 0" data-on="startFc('${fc}')">Fiszki z tych błędów ▸</button>`:""}${l.map(blH).join("")}</details>`:"";
+/* ważne pojęcia (cke/pojecia.js): w zadaniu, w dziale i podrozdziale, fiszki pj_<dział>[_<podrozdział>] */
+const PJ=window.CKE_PJ||{};
+const pjOfZ=z=>{const ids=DUPOF[z.id]||[z.id];return Object.values(PJ).flat().filter(e=>(e.zad||[]).some(i=>ids.includes(i)))};
+const pjH=e=>`<div class="bl"><p style="font-weight:800">${esc(e.p)}</p><p class="small">${esc(e.t)}</p></div>`;
+const pjBox=(l,title,open,fc)=>l.length?`<details class="panel blp"${open?" open":""}><summary>📌 ${title} <span class="small muted">· ${l.length}</span></summary>${fc?`<button class="btn block ghost" style="margin:8px 0" data-on="startFc('${fc}')">Fiszki z tych pojęć ▸</button>`:""}${l.map(pjH).join("")}</details>`:"";
 const podName=(did,k)=>((POD.t[did]||[]).find(x=>x[0]===k)||[])[1]||"";
 let F23=window.CKE_F15||{};
 for(const t of CKE_DATA.tasks){const sh=SHEET(t.sh),tk=t.sh+":"+t.n;CKE_T[tk]=t;
@@ -511,7 +517,7 @@ async function idbDelPrefix(pre){const d=await idb();return new Promise(res=>{co
 /* wiedza do zadań CKE (cke/wiedza.js): sekcja w zadaniu, zakładka Wiedza, fiszki */
 const CKE_W=window.CKE_W||{};const GIM=window.CKE_GIM||[];
 const wmName=did=>"Wiedza z matury: "+((DZIALY.find(d=>d.id===did)||{}).name||"");
-function addWiedza(){const seen={};if(window.PK_FC)FISZKI.pk=PK_FC.map(([q,a])=>[q,a]);FISZKI.bl_all=[];for(const d in BL){FISZKI.bl_all.push(...BL[d].map(e=>[e.zle,e.dobrze+"\n"+e.dlaczego]));FISZKI["bl_"+d]=BL[d].map(e=>[e.zle,e.dobrze+"\n"+e.dlaczego]);for(const [k] of POD.t[d]||[]){const l=BL[d].filter(e=>e.pod.includes(k));if(l.length)FISZKI["bl_"+d+"_"+k]=l.map(e=>[e.zle,e.dobrze+"\n"+e.dlaczego])}}for(const g of GIM)if(g.f)FISZKI["gim_"+g.id]=g.f.map(([q,a])=>[q,a]);
+function addWiedza(){const seen={};if(window.PK_FC)FISZKI.pk=PK_FC.map(([q,a])=>[q,a]);FISZKI.bl_all=[];for(const d in BL){FISZKI.bl_all.push(...BL[d].map(e=>[e.zle,e.dobrze+"\n"+e.dlaczego]));FISZKI["bl_"+d]=BL[d].map(e=>[e.zle,e.dobrze+"\n"+e.dlaczego]);for(const [k] of POD.t[d]||[]){const l=BL[d].filter(e=>e.pod.includes(k));if(l.length)FISZKI["bl_"+d+"_"+k]=l.map(e=>[e.zle,e.dobrze+"\n"+e.dlaczego])}}for(const d in PJ){const fc=e=>[e.q||e.p,e.p+"\n"+e.t];FISZKI["pj_"+d]=PJ[d].map(fc);for(const [k] of POD.t[d]||[]){const l=PJ[d].filter(e=>(e.pod||[]).includes(k));if(l.length)FISZKI["pj_"+d+"_"+k]=l.map(fc)}}for(const g of GIM)if(g.f)FISZKI["gim_"+g.id]=g.f.map(([q,a])=>[q,a]);
  for(const z of ZADANIA){const w=CKE_W[z.id];if(!w||!w.f)continue;ZR[z.id]=[z.src,""];
   for(const [q,a] of w.f){const c=[q,a,z.id];
    for(const k of [w.t&&TEMATY.some(t=>t.id===w.t)?w.t:"","wm_"+z.dz,podOf(z)[0]?"wp_"+z.dz+"_"+podOf(z)[0]:""]){if(!k)continue;const sk=k+"|"+q;if(seen[sk])continue;seen[sk]=1;(FISZKI[k]=FISZKI[k]||[]).push(c)}}}}
@@ -598,7 +604,7 @@ for(let n=14;n<=80;n++)if(!ZR["v"+n])ZR["v"+n]=["Vademecum Nowa Era, s. "+n,""];
 const srcH=k=>{const z=ZR[k];if(!z)return "";return z[1]?`<a class="src" target="_blank" rel="noopener" href="${z[1]}">Źródło: ${esc(z[0])}</a>`:`<span class="src">Źródło: ${esc(z[0])}</span>`};
 const readyT=()=>TEMATY.filter(t=>(DZIALY.find(d=>d.id===t.dzial)||{}).ready);
 const nextTopic=()=>readyT().find(t=>!S.read[t.id])||null;
-const tName=id=>id==="pk"?"odpowiadanie pod klucz":id==="err"?"z moich błędów":id.startsWith("gim_")?((GIM.find(g=>"gim_"+g.id===id)||{}).t||""):id==="bl_all"?"Kardynały":id.startsWith("bl_")?"Kardynały: "+(id.split("_")[2]?podName(id.split("_")[1],id.split("_")[2]):((DZIALY.find(d=>d.id===id.split("_")[1])||{}).name||"")):id.startsWith("wp_")?"Wiedza z matury: "+podName(id.split("_")[1],id.split("_")[2]):id.startsWith("wm_")?wmName(id.slice(3)):(TEMATY.find(t=>t.id===id)||{}).name||"";
+const tName=id=>id==="pk"?"odpowiadanie pod klucz":id==="err"?"z moich błędów":id.startsWith("gim_")?((GIM.find(g=>"gim_"+g.id===id)||{}).t||""):id==="bl_all"?"Kardynały":id.startsWith("pj_")?"Ważne pojęcia: "+(id.split("_")[2]?podName(id.split("_")[1],id.split("_")[2]):((DZIALY.find(d=>d.id===id.split("_")[1])||{}).name||"")):id.startsWith("bl_")?"Kardynały: "+(id.split("_")[2]?podName(id.split("_")[1],id.split("_")[2]):((DZIALY.find(d=>d.id===id.split("_")[1])||{}).name||"")):id.startsWith("wp_")?"Wiedza z matury: "+podName(id.split("_")[1],id.split("_")[2]):id.startsWith("wm_")?wmName(id.slice(3)):(TEMATY.find(t=>t.id===id)||{}).name||"";
 const tDz=tid=>(TEMATY.find(t=>t.id===tid)||{}).dzial;
 const TPOD={t6:["a"],t7:["b"],t1:["a"],t2:["b"],t3:["c"],t4:["d"],t5:["e"],t9:["b"],t13:["d"],t14:["b"],t15:["a"],t16:["d"],t17:["c"],t18:["e"]},TT={};
 const topicTasks=tid=>{if(TT[tid])return TT[tid];const dz=tDz(tid),pc=TPOD[tid]||[];
@@ -607,7 +613,7 @@ const topicTasks=tid=>{if(TT[tid])return TT[tid];const dz=tDz(tid),pc=TPOD[tid]|
 /* postęp tematu = zadania maturalne CKE oznaczone jako przerobione */
 function tProg(tid){const L=topicTasks(tid).filter(z=>z.cke),d=L.filter(isDone).length;return {d,n:L.length,p:L.length?d/L.length:0}}
 const tRing=tid=>{const g=tProg(tid);return ring(g.p,g.n?null:"–")};
-function cardsOf(tid){const b=tid.startsWith("wp_")?"wm_"+tid.split("_")[1]:tid.startsWith("bl_")?"bl":tid;return (FISZKI[tid]||[]).map(c=>({id:b+"_"+hk(c[0]),t:tid,q:c[0],a:c[1],s:c[2]}))}
+function cardsOf(tid){const b=tid.startsWith("wp_")?"wm_"+tid.split("_")[1]:tid.startsWith("bl_")?"bl":tid.startsWith("pj_")?"pj":tid;return (FISZKI[tid]||[]).map(c=>({id:b+"_"+hk(c[0]),t:tid,q:c[0],a:c[1],s:c[2]}))}
 function quizOf(tid){return (QUIZ[tid]||[]).map((x,i)=>Object.assign({id:tid+"_q"+i,t:tid},x))}
 function mastery(tid){let s=0,n=0;
  for(const c of cardsOf(tid)){const r=S.cards[c.id];n++;if(r)s+=r.box>=2?1:r.box>=1?.5:0}
@@ -796,7 +802,7 @@ function vCke(z){const sh=SHEET(z.sh),t=CKE_T[z.tk],open=rv===z.id,r=S.tasks[z.i
  <div class="ck" style="margin-top:10px">${ckQ(z,ed)}${phView(z.id)}</div>
  ${ed?phGrid(z.id):""}
  <div class="row" style="margin-top:12px"><a class="btn ghost" target="_blank" rel="noopener" href="${sh.arkusz}">Arkusz PDF</a><a class="btn ghost" target="_blank" rel="noopener" href="${sh.klucz}">Klucz PDF</a>${sh.online?`<a class="btn ghost" target="_blank" rel="noopener" href="${sh.online}">Online</a>`:""}</div></section>
- ${wzBox(z)}${blBox(blOfZ(z),"Kardynały w tym zadaniu",1)}${pkHint(z)}
+ ${wzBox(z)}${blBox(blOfZ(z),"Kardynały w tym zadaniu",1)}${pjBox(pjOfZ(z),"Ważne pojęcia do tego zadania",0)}${pkHint(z)}
  <section class="panel"><h3>Twoja odpowiedź</h3><textarea id="ans" style="margin-top:8px" placeholder="Napisz odpowiedź jak na egzaminie">${esc(S.answers[z.id]||"")}</textarea></section>`;
  if(noteTxt("tq_"+z.id))h+=myBox(z.id);else h+=noteBox(z.id);
  if(!open)h+=`<button class="btn block big" data-on="reveal('${z.id}')">Pokaż klucz CKE</button>`;
@@ -834,6 +840,7 @@ function vDz(did,pod){const d=DZIALY.find(x=>x.id===did);if(!d)return vTematy();
  h+=`<div class="stack" style="margin-top:14px">`;
  if((POD.t[did]||[]).length)h+=`<section class="panel"><h3 style="margin-bottom:8px">Podrozdziały</h3>${pod?`<a class="chip" style="margin:0 6px 6px 0;text-decoration:none" href="#dz/${did}">Cały dział <span class="small">${all.filter(isDone).length}/${all.length}</span></a>`:""}${podChips(did,all.filter(z=>z.cke),pod)}</section>`;
  {const bl=(BL[did]||[]).filter(e=>!pod||e.pod.includes(pod));h+=blBox(bl,"Najczęstsze błędy w tym "+(pod?"podrozdziale":"dziale"),0,pod?(FISZKI["bl_"+did+"_"+pod]?"bl_"+did+"_"+pod:""):"bl_"+did)}
+ {const pj=(PJ[did]||[]).filter(e=>!pod||(e.pod||[]).includes(pod));h+=pjBox(pj,"Ważne pojęcia w tym "+(pod?"podrozdziale":"dziale"),0,pod?(FISZKI["pj_"+did+"_"+pod]?"pj_"+did+"_"+pod:""):"pj_"+did)}
  if(pod&&cardsOf("wp_"+did+"_"+pod).length)h+=`<button class="btn block" data-on="startFc('wp_${did}_${pod}')">Fiszki z wiedzy do tych zadań (${cardsOf("wp_"+did+"_"+pod).length}) ▸</button>`;
  if(!pod)h+=`<button class="btn block ghost" data-on="newMy('${did}')">＋ Dodaj własne zadanie (treść, zdjęcie, odpowiedź)</button>`;
  if(mine.length)h+=`<section class="panel"><h3>Moje zadania</h3>${mine.map(([k,v])=>`<a class="wl" style="display:block;text-decoration:none;color:inherit" href="#zad/${k}"><b>${esc(v.title||"Bez tytułu")}</b><p class="small muted">${(S.photos[k]||[]).filter(p=>!p.x).length} zdj. ${v.q?"· "+esc(v.q.slice(0,60)):""}</p></a>`).join("")}</section>`;
