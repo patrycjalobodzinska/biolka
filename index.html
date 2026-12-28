@@ -312,6 +312,7 @@ nav.tabs a[aria-current="page"]{color:var(--accent)}
 <script src="cke/dup.js"></script>
 <script src="cke/pod.js"></script>
 <script src="cke/bledy.js"></script>
+<script src="cke/kz.js"></script>
 <script>
 const ZR={
 v26:["Vademecum Nowa Era, s. 26",""],v27:["Vademecum Nowa Era, s. 27",""],v28:["Vademecum Nowa Era, s. 28",""],v29:["Vademecum Nowa Era, s. 29",""],v30:["Vademecum Nowa Era, s. 30",""],v31:["Vademecum Nowa Era, s. 31",""],v32:["Vademecum Nowa Era, s. 32",""],v33:["Vademecum Nowa Era, s. 33",""],v34:["Vademecum Nowa Era, s. 34",""],v35:["Vademecum Nowa Era, s. 35",""],v36:["Vademecum Nowa Era, s. 36",""],v37:["Vademecum Nowa Era, s. 37",""],v38:["Vademecum Nowa Era, s. 38",""],v39:["Vademecum Nowa Era, s. 39",""],v40:["Vademecum Nowa Era, s. 40",""],v41:["Vademecum Nowa Era, s. 41",""],v42:["Vademecum Nowa Era, s. 42",""],v43:["Vademecum Nowa Era, s. 43",""],v44:["Vademecum Nowa Era, s. 44",""],v45:["Vademecum Nowa Era, s. 45",""],v14:["Vademecum Nowa Era, s. 14",""],v15:["Vademecum Nowa Era, s. 15",""],v18:["Vademecum Nowa Era, s. 18",""],
@@ -418,7 +419,8 @@ const POD=window.CKE_POD||{t:{},m:{}};
 const podOf=z=>{let v=POD.m[z.id];if(!v&&DUPOF[z.id])for(const x of DUPOF[z.id])if(POD.m[x]){v=POD.m[x];break}return (v||"").split(",").filter(Boolean)};
 const BL=window.CKE_BL||{},BLOF={};
 for(const d in BL)BL[d].forEach((e,i)=>{e.dz=d;e.i=i;e.pod=e.pod||[];for(const id of e.zad||[])(BLOF[id]=BLOF[id]||[]).push(e)});
-const blOfZ=z=>{const st=new Set();for(const id of (DUPOF[z.id]||[z.id]))for(const e of BLOF[id]||[])st.add(e);return [...st]};
+const KZ=window.CKE_KZ||{},BLID=id=>{const [d,i]=id.split("_");return (BL[d]||[])[+i]};
+const blOfZ=z=>{const st=new Set(),nw=[],seen=new Set();for(const id of (DUPOF[z.id]||[z.id])){const k=KZ[id];if(!k){for(const e of BLOF[id]||[])st.add(e);continue}for(const b of k.b||[]){const e=BLID(b);if(e)st.add(e)}for(const e of k.n||[])if(!seen.has(e.zle)){seen.add(e.zle);nw.push(e)}}return [...nw,...st]};
 const blH=e=>`<div class="bl"><p class="blz"><s>${esc(e.zle)}</s></p><p class="bld">✓ ${esc(e.dobrze)}</p><p class="small muted">${esc(e.dlaczego)}</p></div>`;
 const blBox=(l,title,open,fc)=>l.length?`<details class="panel blp"${open?" open":""}><summary>⚠️ ${title} <span class="small muted">· ${l.length}</span></summary>${fc?`<button class="btn block ghost" style="margin:8px 0" data-on="startFc('${fc}')">Fiszki z tych błędów ▸</button>`:""}${l.map(blH).join("")}</details>`:"";
 const podName=(did,k)=>((POD.t[did]||[]).find(x=>x[0]===k)||[])[1]||"";
@@ -779,7 +781,7 @@ function vCke(z){const sh=SHEET(z.sh),t=CKE_T[z.tk],open=rv===z.id,r=S.tasks[z.i
  <div class="ck" style="margin-top:10px">${ckQ(z,ed)}${phView(z.id)}</div>
  ${ed?phGrid(z.id):""}
  <div class="row" style="margin-top:12px"><a class="btn ghost" target="_blank" rel="noopener" href="${sh.arkusz}">Arkusz PDF</a><a class="btn ghost" target="_blank" rel="noopener" href="${sh.klucz}">Klucz PDF</a>${sh.online?`<a class="btn ghost" target="_blank" rel="noopener" href="${sh.online}">Online</a>`:""}</div></section>
- ${wzBox(z)}
+ ${wzBox(z)}${blBox(blOfZ(z),"Kardynały w tym zadaniu",1)}
  <section class="panel"><h3>Twoja odpowiedź</h3><textarea id="ans" style="margin-top:8px" placeholder="Napisz odpowiedź jak na egzaminie">${esc(S.answers[z.id]||"")}</textarea></section>`;
  if(noteTxt("tq_"+z.id))h+=myBox(z.id);else h+=noteBox(z.id);
  if(!open)h+=`<button class="btn block big" data-on="reveal('${z.id}')">Pokaż klucz CKE</button>`;
@@ -787,7 +789,6 @@ function vCke(z){const sh=SHEET(z.sh),t=CKE_T[z.tk],open=rv===z.id,r=S.tasks[z.i
   <p class="small" style="margin-top:8px"><a target="_blank" rel="noopener" href="${sh.klucz}">Pełne zasady oceniania (PDF)</a></p>
   <p class="small muted" style="margin-top:10px">Ile punktów przyznałby Ci egzaminator?</p><div class="row" style="margin-top:8px">${Array.from({length:z.max+1},(_,i)=>z.max-i).map(n=>`<button class="btn ${n===z.max?"ok":n===0?"bad":"ghost"}" data-on="scoreCke('${z.id}',${n})">${n} pkt</button>`).join("")}</div></section>`;
  if(r)h+=`<p class="muted small">Ostatni wynik: ${r.score}/${z.max} pkt.</p>`;
- {const bd=blOfZ(z),bp=(BL[z.dz]||[]).filter(e=>!bd.includes(e)&&e.pod.some(k=>podOf(z).includes(k)));h+=blBox(bd,"Uważaj: w tym zadaniu łatwo o te błędy",1)+blBox(bp,"Częste błędy z tego podrozdziału",0)}
  return h+navBtns(z)+`</div>`}
 function vArk(key){const sh=SHEET(key);if(!sh.key)return vTematy();const list=ZADANIA.filter(z=>z.sh===key);
  const pts=list.reduce((a,z)=>a+z.max,0),got=list.reduce((a,z)=>a+((S.tasks[z.id]||{}).score||0),0);
