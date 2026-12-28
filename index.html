@@ -56,6 +56,18 @@ button{font:inherit;color:inherit}
 .btn.big{min-height:60px;font-size:1.15rem;border-radius:16px}
 .btn:active{transform:scale(.98)}
 .btn:focus-visible,.opt:focus-visible,.chip:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.pkw{font-family:var(--serif);font-size:1.02rem;background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:10px;padding:10px 12px;margin:4px 0}
+.pkh>summary{cursor:pointer;min-height:28px}.pkt{padding:10px 0;border-bottom:1px solid var(--line)}.pkt:last-child{border-bottom:0}
+.pkx{display:flex;gap:8px;margin:6px 0}.pkx>span{font-weight:800;color:var(--bad);flex:none}
+.pkol{margin:8px 0 0;padding-left:20px}.pkol li{margin:8px 0}.pkul{margin:8px 0 0;padding-left:20px}.pkul li{margin:6px 0}
+.pkb{display:grid;gap:10px}.pkb label{display:grid;gap:4px;font-size:.85rem;font-weight:700;color:var(--muted)}
+.pkb input,.pkb select{border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;font-weight:500;background:var(--bg);color:var(--ink);min-height:46px}
+.pko{padding:10px 0;border-top:1px solid var(--line)}.pko p{margin:2px 0}
+.pka{background:var(--sunk);border-radius:12px;padding:10px 12px;margin-top:10px;font-family:var(--serif)}.pka p{margin:2px 0}
+.pkv{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.pkd.ok{box-shadow:inset 4px 0 0 var(--ok)}.pkd.bad{box-shadow:inset 4px 0 0 var(--bad)}
+.pkhero .ring{flex:none}
+@media (max-width:420px){nav.tabs a{font-size:.6rem;letter-spacing:-.02em}}
 .bl{padding:8px 0;border-bottom:1px solid var(--line)}.bl:last-child{border-bottom:0}.bl p{margin:2px 0}.blz,.blz s{color:var(--bad);text-decoration:line-through;text-decoration-thickness:2px;font-weight:600}.bld{color:var(--ok);font-weight:800}.blp>summary{cursor:pointer;font-weight:700;color:var(--bad);min-height:28px}
 .wzk{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}.wzk>summary{cursor:pointer;font-weight:700;color:var(--ok);min-height:28px}.wzk .ck{margin-top:6px}
 .podc{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.podc .chip{text-decoration:none}
@@ -237,7 +249,8 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
 /* nav */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:20}
 body.sess nav.tabs{display:none}
-nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(7,1fr)}
+nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(8,1fr)}
+@media (max-width:520px){nav.tabs .in{display:flex}nav.tabs .in a{flex:1 1 auto;white-space:nowrap;padding-left:1px;padding-right:1px}}
 nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 10px;text-decoration:none;color:var(--muted);font-size:.68rem;font-weight:700;position:relative;min-height:56px;letter-spacing:-.01em}
 nav.tabs a svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav.tabs a[aria-current="page"]{color:var(--accent)}
@@ -299,6 +312,7 @@ nav.tabs a[aria-current="page"]{color:var(--accent)}
 <a href="#postepy" data-v="postepy"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>Postępy</a>
 <a href="#wiedza" data-v="wiedza"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>Wiedza</a>
 <a href="#notatki" data-v="notatki"><svg viewBox="0 0 24 24"><path d="M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6"/></svg>Notatki</a>
+<a href="#klucz" data-v="klucz"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg>Klucz</a>
 <a href="#kardynaly" data-v="kardynaly"><svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M7 7h10M7 17h6"/></svg>Kardynały</a>
 <a href="#bledy" data-v="bledy"><svg viewBox="0 0 24 24"><path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="9"/></svg>Błędy<span id="bb"></span></a>
 </div></nav>
@@ -313,6 +327,7 @@ nav.tabs a[aria-current="page"]{color:var(--accent)}
 <script src="cke/pod.js"></script>
 <script src="cke/bledy.js"></script>
 <script src="cke/kz.js"></script>
+<script src="cke/klucz.js"></script>
 <script>
 const ZR={
 v26:["Vademecum Nowa Era, s. 26",""],v27:["Vademecum Nowa Era, s. 27",""],v28:["Vademecum Nowa Era, s. 28",""],v29:["Vademecum Nowa Era, s. 29",""],v30:["Vademecum Nowa Era, s. 30",""],v31:["Vademecum Nowa Era, s. 31",""],v32:["Vademecum Nowa Era, s. 32",""],v33:["Vademecum Nowa Era, s. 33",""],v34:["Vademecum Nowa Era, s. 34",""],v35:["Vademecum Nowa Era, s. 35",""],v36:["Vademecum Nowa Era, s. 36",""],v37:["Vademecum Nowa Era, s. 37",""],v38:["Vademecum Nowa Era, s. 38",""],v39:["Vademecum Nowa Era, s. 39",""],v40:["Vademecum Nowa Era, s. 40",""],v41:["Vademecum Nowa Era, s. 41",""],v42:["Vademecum Nowa Era, s. 42",""],v43:["Vademecum Nowa Era, s. 43",""],v44:["Vademecum Nowa Era, s. 44",""],v45:["Vademecum Nowa Era, s. 45",""],v14:["Vademecum Nowa Era, s. 14",""],v15:["Vademecum Nowa Era, s. 15",""],v18:["Vademecum Nowa Era, s. 18",""],
@@ -496,7 +511,7 @@ async function idbDelPrefix(pre){const d=await idb();return new Promise(res=>{co
 /* wiedza do zadań CKE (cke/wiedza.js): sekcja w zadaniu, zakładka Wiedza, fiszki */
 const CKE_W=window.CKE_W||{};const GIM=window.CKE_GIM||[];
 const wmName=did=>"Wiedza z matury: "+((DZIALY.find(d=>d.id===did)||{}).name||"");
-function addWiedza(){const seen={};FISZKI.bl_all=[];for(const d in BL){FISZKI.bl_all.push(...BL[d].map(e=>[e.zle,e.dobrze+"\n"+e.dlaczego]));FISZKI["bl_"+d]=BL[d].map(e=>[e.zle,e.dobrze+"\n"+e.dlaczego]);for(const [k] of POD.t[d]||[]){const l=BL[d].filter(e=>e.pod.includes(k));if(l.length)FISZKI["bl_"+d+"_"+k]=l.map(e=>[e.zle,e.dobrze+"\n"+e.dlaczego])}}for(const g of GIM)if(g.f)FISZKI["gim_"+g.id]=g.f.map(([q,a])=>[q,a]);
+function addWiedza(){const seen={};if(window.PK_FC)FISZKI.pk=PK_FC.map(([q,a])=>[q,a]);FISZKI.bl_all=[];for(const d in BL){FISZKI.bl_all.push(...BL[d].map(e=>[e.zle,e.dobrze+"\n"+e.dlaczego]));FISZKI["bl_"+d]=BL[d].map(e=>[e.zle,e.dobrze+"\n"+e.dlaczego]);for(const [k] of POD.t[d]||[]){const l=BL[d].filter(e=>e.pod.includes(k));if(l.length)FISZKI["bl_"+d+"_"+k]=l.map(e=>[e.zle,e.dobrze+"\n"+e.dlaczego])}}for(const g of GIM)if(g.f)FISZKI["gim_"+g.id]=g.f.map(([q,a])=>[q,a]);
  for(const z of ZADANIA){const w=CKE_W[z.id];if(!w||!w.f)continue;ZR[z.id]=[z.src,""];
   for(const [q,a] of w.f){const c=[q,a,z.id];
    for(const k of [w.t&&TEMATY.some(t=>t.id===w.t)?w.t:"","wm_"+z.dz,podOf(z)[0]?"wp_"+z.dz+"_"+podOf(z)[0]:""]){if(!k)continue;const sk=k+"|"+q;if(seen[sk])continue;seen[sk]=1;(FISZKI[k]=FISZKI[k]||[]).push(c)}}}}
@@ -583,7 +598,7 @@ for(let n=14;n<=80;n++)if(!ZR["v"+n])ZR["v"+n]=["Vademecum Nowa Era, s. "+n,""];
 const srcH=k=>{const z=ZR[k];if(!z)return "";return z[1]?`<a class="src" target="_blank" rel="noopener" href="${z[1]}">Źródło: ${esc(z[0])}</a>`:`<span class="src">Źródło: ${esc(z[0])}</span>`};
 const readyT=()=>TEMATY.filter(t=>(DZIALY.find(d=>d.id===t.dzial)||{}).ready);
 const nextTopic=()=>readyT().find(t=>!S.read[t.id])||null;
-const tName=id=>id==="err"?"z moich błędów":id.startsWith("gim_")?((GIM.find(g=>"gim_"+g.id===id)||{}).t||""):id==="bl_all"?"Kardynały":id.startsWith("bl_")?"Kardynały: "+(id.split("_")[2]?podName(id.split("_")[1],id.split("_")[2]):((DZIALY.find(d=>d.id===id.split("_")[1])||{}).name||"")):id.startsWith("wp_")?"Wiedza z matury: "+podName(id.split("_")[1],id.split("_")[2]):id.startsWith("wm_")?wmName(id.slice(3)):(TEMATY.find(t=>t.id===id)||{}).name||"";
+const tName=id=>id==="pk"?"odpowiadanie pod klucz":id==="err"?"z moich błędów":id.startsWith("gim_")?((GIM.find(g=>"gim_"+g.id===id)||{}).t||""):id==="bl_all"?"Kardynały":id.startsWith("bl_")?"Kardynały: "+(id.split("_")[2]?podName(id.split("_")[1],id.split("_")[2]):((DZIALY.find(d=>d.id===id.split("_")[1])||{}).name||"")):id.startsWith("wp_")?"Wiedza z matury: "+podName(id.split("_")[1],id.split("_")[2]):id.startsWith("wm_")?wmName(id.slice(3)):(TEMATY.find(t=>t.id===id)||{}).name||"";
 const tDz=tid=>(TEMATY.find(t=>t.id===tid)||{}).dzial;
 const TPOD={t6:["a"],t7:["b"],t1:["a"],t2:["b"],t3:["c"],t4:["d"],t5:["e"],t9:["b"],t13:["d"],t14:["b"],t15:["a"],t16:["d"],t17:["c"],t18:["e"]},TT={};
 const topicTasks=tid=>{if(TT[tid])return TT[tid];const dz=tDz(tid),pc=TPOD[tid]||[];
@@ -781,7 +796,7 @@ function vCke(z){const sh=SHEET(z.sh),t=CKE_T[z.tk],open=rv===z.id,r=S.tasks[z.i
  <div class="ck" style="margin-top:10px">${ckQ(z,ed)}${phView(z.id)}</div>
  ${ed?phGrid(z.id):""}
  <div class="row" style="margin-top:12px"><a class="btn ghost" target="_blank" rel="noopener" href="${sh.arkusz}">Arkusz PDF</a><a class="btn ghost" target="_blank" rel="noopener" href="${sh.klucz}">Klucz PDF</a>${sh.online?`<a class="btn ghost" target="_blank" rel="noopener" href="${sh.online}">Online</a>`:""}</div></section>
- ${wzBox(z)}${blBox(blOfZ(z),"Kardynały w tym zadaniu",1)}
+ ${wzBox(z)}${blBox(blOfZ(z),"Kardynały w tym zadaniu",1)}${pkHint(z)}
  <section class="panel"><h3>Twoja odpowiedź</h3><textarea id="ans" style="margin-top:8px" placeholder="Napisz odpowiedź jak na egzaminie">${esc(S.answers[z.id]||"")}</textarea></section>`;
  if(noteTxt("tq_"+z.id))h+=myBox(z.id);else h+=noteBox(z.id);
  if(!open)h+=`<button class="btn block big" data-on="reveal('${z.id}')">Pokaż klucz CKE</button>`;
@@ -919,6 +934,71 @@ window.gzCheck=id=>{const el=document.getElementById("gz-"+id);if(!el)return;
  el.querySelectorAll("tr[data-r]").forEach(tr=>{const c=tr.querySelector("input:checked");tr.className=c?(c.value===tr.dataset.r?"ok":"bad"):""});
  el.querySelectorAll(".gzo label").forEach(l=>{const c=l.querySelector("input").checked;l.className=l.dataset.r?"ok":(c?"bad":"")});
  el.querySelector(".gzk").hidden=false;S.done["gz_"+id]={v:1,at:Date.now()};save();el.classList.add("done")};
+/* ---------- Pod klucz: nauka odpowiadania pod klucz CKE (dane w cke/klucz.js) ---------- */
+const PK_ALL=()=>(window.PK_EXP||[]).concat(window.PK_VERBS||[]);
+const pkFind=id=>PK_ALL().find(x=>x.id===id);
+/* czasowniki operacyjne w poleceniu zadania: najpierw doświadczenie (problem, hipoteza, wniosek...), potem czasowniki */
+function pkOf(ask){const a=String(ask||""),r=[];for(const x of PK_ALL())if(x.re&&new RegExp(x.re,"i").test(a)&&!r.includes(x))r.push(x);return r.slice(0,3)}
+function pkHint(z){if(!window.PK_VERBS)return "";const l=pkOf(z.ask);if(!l.length)return "";
+ return `<details class="panel pkh" data-k="pkh"><summary><b>🔑 Jak odpowiedzieć pod klucz</b> <span class="small muted">· ${l.map(x=>esc(x.v)).join(", ")}</span></summary>${l.map(x=>`<div class="pkt"><p><b>${esc(x.v)}</b> – ${esc(x.co)}</p><p class="pkw">${esc(x.wzor)}</p>${x.pul?`<p class="small"><b style="color:var(--bad)">Pułapka:</b> ${esc(x.pul)}</p>`:""}<a class="small" href="#klucz/${x.id}">Więcej i przykłady ›</a></div>`).join("")}</details>`}
+const pkSrc=id=>{const z=ZADANIA.find(x=>x.id===id);return z?zSrc(id):""};
+function pkCard(x,open){const z=x.z&&ZADANIA.find(t=>t.id===x.z);
+ return `<details class="ncard pkc" id="pk-${x.id}"${open?" open":""} data-k="pk:${x.id}"><summary><span><b>${esc(x.v)}</b><span class="small muted" style="display:block;font-weight:500">${esc(x.co)}</span></span></summary><div class="bd">
+ <p class="small muted" style="margin-bottom:4px">Wzór odpowiedzi</p><p class="pkw">${esc(x.wzor)}</p>
+ ${x.wym?`<p class="small" style="margin-top:8px"><b>Na punkt musi być:</b> ${esc(x.wym)}</p>`:""}
+ ${(x.zle||[]).map(t=>`<p class="pkx"><span>✗</span> <s class="blz">${esc(t)}</s></p>`).join("")}${(x.dobrze||[]).map(t=>`<p class="pkx"><span style="color:var(--ok)">✓</span> <b class="bld">${esc(t)}</b></p>`).join("")}
+ ${x.pul?`<p class="hint">👉 ${esc(x.pul)}</p>`:""}
+ ${z?`<a class="chip" style="margin-top:10px;text-decoration:none" href="#zad/${x.z}">Zadanie: ${esc(pkSrc(x.z))} ›</a>`:""}</div></details>`}
+const pkR=i=>{const r=S.done["pk_"+i];return r&&!r.r?r:null};
+const pkDone=()=>(window.PK_DRILL||[]).filter((d,i)=>pkR(i)).length;
+const pkGood=()=>(window.PK_DRILL||[]).filter((d,i)=>pkR(i)&&pkR(i).v).length;
+function vKlucz(sub){
+ if(sub==="trening")return vPkTrain();
+ if(sub&&pkFind(sub)){const x=pkFind(sub);return `<button class="back" data-on="location.hash='klucz'">‹ Pod klucz</button><p class="small muted">Pod klucz</p><h2>${esc(x.v)}</h2><div class="stack" style="margin-top:14px">${pkCard(x,1)}</div>`}
+ const n=(PK_DRILL||[]).length,d=pkDone(),g=pkGood(),fc=cardsOf("pk"),kn=fc.filter(c=>{const r=S.cards[c.id];return r&&r.box>=2}).length;
+ let h=`<div class="stack"><h1>Pod klucz</h1><p class="muted">Egzaminator nie ocenia, ile umiesz, tylko czy w odpowiedzi jest to, czego wymaga klucz. Tu jest, jak CKE ocenia, wzory odpowiedzi do każdego polecenia i trening na prawdziwych odpowiedziach z kluczy.</p>
+ <section class="panel pkhero"><div class="row" style="gap:14px;flex-wrap:nowrap">${ring(n?g/n:0,`${g}/${n}`)}<div><h3>Oceń jak egzaminator</h3><p class="small muted">${n} prawdziwych odpowiedzi z zadań CKE. Zgadnij, ile dostały punktów, i zobacz dlaczego.</p></div></div>
+ <a class="btn block big" style="margin-top:12px;text-decoration:none;text-align:center" href="#klucz/trening">${d?"Kontynuuj trening":"Zacznij trening"} ▸</a>
+ ${fc.length?`<button class="btn ghost block" style="margin-top:8px" data-on="startFc('pk')">Fiszki: wzory odpowiedzi (${kn}/${fc.length} opanowanych) ▸</button>`:""}</section>`;
+ h+=`<section class="panel"><h3>Jak CKE ocenia odpowiedzi</h3><ol class="pkol">${(PK_RULES||[]).map(([t,x])=>`<li><b>${esc(t)}</b> ${esc(x)}</li>`).join("")}</ol></section>`;
+ h+=`<div class="dzh"><h3>Polecenia: co napisać, żeby był punkt</h3></div><div>${(PK_VERBS||[]).map(x=>pkCard(x)).join("")}</div>`;
+ h+=`<div class="dzh"><h3>Doświadczenia</h3></div><div>${(PK_EXP||[]).map(x=>pkCard(x)).join("")}</div>`;
+ h+=`<section class="panel"><h3>Konstruktor: problem, hipoteza, wniosek</h3><p class="small muted" style="margin:4px 0 10px">Wpisz, co badano. Zobaczysz, jak z tych samych elementów buduje się trzy różne odpowiedzi.</p>
+ <div class="pkb"><label>Czynnik, który zmieniano (zmienna niezależna)<input data-pkb="x" placeholder="np. temperatura" value="${esc(S.pkb&&S.pkb.x||"")}"></label>
+ <label>Co mierzono (zmienna zależna)<input data-pkb="y" placeholder="np. intensywność fotosyntezy" value="${esc(S.pkb&&S.pkb.y||"")}"></label>
+ <label>U kogo / w czym (obiekt badania)<input data-pkb="o" placeholder="np. u moczarki kanadyjskiej" value="${esc(S.pkb&&S.pkb.o||"")}"></label>
+ <label>Co wyszło (kierunek)<select data-pkb="k">${["zwiększa","zmniejsza","nie wpływa na"].map(k=>`<option${S.pkb&&S.pkb.k===k?" selected":""}>${k}</option>`).join("")}</select></label></div>
+ <div id="pkbOut" style="margin-top:10px">${pkBuild()}</div></section>`;
+ h+=`<details class="panel" data-k="pk:graf"><summary style="cursor:pointer"><b>Wykresy i tabele</b> <span class="small muted">· ${(PK_GRAF||[]).length} rzeczy, za które się traci punkt</span></summary><ul class="pkul">${(PK_GRAF||[]).map(t=>`<li>${esc(t)}</li>`).join("")}</ul></details>`;
+ h+=`<section class="panel"><h3 style="margin-bottom:6px">Słowa, które kosztują punkt</h3><p class="small muted" style="margin-bottom:6px"><s class="blz">Przekreślone</s> – tak nie pisz, <b class="bld">zielone</b> – tak jest dobrze.</p>${(PK_WORDS||[]).map(([zl,db,w])=>`<div class="bl"><p><s class="blz">${esc(zl)}</s></p><p><b class="bld">${esc(db)}</b></p><p class="small muted">${esc(w)}</p></div>`).join("")}<a class="chip" style="margin-top:10px;text-decoration:none" href="#kardynaly">Wszystkie kardynały z działów ›</a></section>`;
+ h+=`<section class="panel"><h3>Zanim przejdziesz do następnego zadania</h3><div style="margin-top:6px">${(PK_CHECK||[]).map((t,i)=>`<label class="crit"><input type="checkbox"><span>${esc(t)}</span></label>`).join("")}</div></section>`;
+ if((window.PK_SRC||[]).length)h+=`<p class="small muted">Źródła: ${PK_SRC.map(([t,u])=>`<a target="_blank" rel="noopener" href="${esc(u)}">${esc(t)}</a>`).join(" · ")}</p>`;
+ return h+`</div>`}
+function pkBuild(){const b=S.pkb||{},x=(b.x||"").trim(),y=(b.y||"").trim(),o=(b.o||"").trim(),k=b.k||"zwiększa";
+ if(!x||!y)return `<p class="small muted">Uzupełnij przynajmniej czynnik i to, co mierzono.</p>`;
+ const O=o?" "+o:"",line=(t,s,n)=>`<div class="pko"><p class="small muted">${t}</p><p><b>${esc(s)}</b></p><p class="small muted">${n}</p></div>`;
+ const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+ return line("Problem badawczy (pytanie albo temat)",`Czy ${x} wpływa na ${y}${O}?`,`albo temat: „Wpływ … na ${y}${O}” – w miejsce kropek czynnik w dopełniaczu (wpływ czego?).`)+
+  line("Hipoteza (twierdzenie przed doświadczeniem)",`${cap(x)} ${k==="nie wpływa na"?"nie wpływa na":k} ${y}${O}.`,"Zdanie oznajmujące – da się je potwierdzić albo odrzucić.")+
+  line("Wniosek (po wynikach, jako uogólnienie)",`${cap(x)} ${k} ${y}${O}.`,"Brzmi jak hipoteza, ale formułujesz go dopiero, gdy wyniki to pokazały. Gdy czynnik jest wielkością, pisz „Wzrost temperatury zwiększa…”. Bez liczb i bez niczego, czego nie badano.")}
+document.addEventListener("input",e=>{const el=e.target.closest("[data-pkb]");if(!el)return;S.pkb=S.pkb||{};S.pkb[el.dataset.pkb]=el.value;save();const o=document.getElementById("pkbOut");if(o)o.innerHTML=pkBuild()});
+document.addEventListener("change",e=>{const el=e.target.closest("select[data-pkb]");if(!el)return;S.pkb=S.pkb||{};S.pkb.k=el.value;save();const o=document.getElementById("pkbOut");if(o)o.innerHTML=pkBuild()});
+function pkCtx(id){const z=ZADANIA.find(x=>x.id===id);if(!z||!z.tk||!CKE_T[z.tk])return "";const t=CKE_T[z.tk],sub=t.subs.find(s=>"ck-"+z.sh+"-"+s.n.replace(/\./g,"-")===id)||{};
+ const tx=(t.intro||[]).concat(sub.pre||[]).filter(p=>p.t).map(p=>p.t.replace(/<[^>]+>/g,"")).join(" ");return tx}
+function vPkTrain(){const L=PK_DRILL||[],n=L.length,d=pkDone(),g=pkGood();
+ let h=`<button class="back" data-on="location.hash='klucz'">‹ Pod klucz</button><p class="small muted">Pod klucz · trening</p><h2>Oceń jak egzaminator</h2><div class="stack" style="margin-top:14px">
+ <p class="muted">Prawdziwe zadania CKE. Przeczytaj polecenie i odpowiedź ucznia, potem przyznaj punkty tak, jak zrobiłby to egzaminator z kluczem.</p>
+ <section class="panel"><div class="row between"><b>Trafione: ${g}/${d}</b><span class="small muted">${d}/${n} ocenionych</span></div><div class="meter" style="margin-top:8px"><i style="width:${n?Math.round(d/n*100):0}%"></i></div>${d?`<button class="chip" style="margin-top:10px" data-on="pkReset()">Zacznij od nowa</button>`:""}</section>`;
+ h+=L.map((x,i)=>{const r=pkR(i),ctx=pkCtx(x.z),z=ZADANIA.find(t=>t.id===x.z);
+  return `<section class="panel pkd${r?(r.v?" ok":" bad"):""}" id="pkd-${i}"><p class="small muted">${i+1}/${n} · ${esc(pkSrc(x.z))}</p>
+  ${ctx?`<details style="margin-top:4px"><summary class="small" style="cursor:pointer;color:var(--accent)">Treść zadania</summary><p class="small" style="margin-top:6px">${esc(ctx.length>700?ctx.slice(0,700)+"…":ctx)}</p></details>`:""}
+  <p style="margin-top:8px"><b>${esc(z?z.ask:"")}</b></p>
+  <div class="pka"><p class="small muted">Odpowiedź ucznia</p><p>${esc(x.a)}</p></div>
+  ${r?`<div class="pkv"><p><b>${r.v?"✓ Dobrze":"✗ Nie"}: egzaminator dał ${x.p}/${x.max} pkt</b> <span class="chip${x.p?" ok":""}">${esc(x.tr)}</span></p><p style="margin-top:6px">${esc(x.w)}</p>${x.ok?`<p class="small muted" style="margin-top:8px">Na komplet punktów</p><p><b class="bld">${esc(x.ok)}</b></p>`:""}<a class="small" style="display:inline-block;margin-top:8px" href="#zad/${x.z}">Otwórz zadanie z kluczem ›</a></div>`
+  :`<p class="small muted" style="margin-top:10px">Ile punktów?</p><div class="row" style="margin-top:6px">${Array.from({length:x.max+1},(_,k)=>x.max-k).map(k=>`<button class="btn ${k?"ok":"bad"}" data-on="pkGrade(${i},${k})">${k} pkt</button>`).join("")}</div>`}</section>`}).join("");
+ return h+`</div>`}
+window.pkGrade=(i,k)=>{const x=PK_DRILL[i];if(!x)return;S.done["pk_"+i]={v:+(k===x.p),at:Date.now()};save();const y=scrollY;render();scrollTo(0,y)};
+window.pkReset=()=>{(PK_DRILL||[]).forEach((x,i)=>{if(S.done["pk_"+i])S.done["pk_"+i]={v:0,r:1,at:Date.now()}});save();render();scrollTo(0,0)};
 function vKardList(){const all=Object.values(BL).flat(),cs=cardsOf("bl_all"),kn=cs.filter(c=>{const r=S.cards[c.id];return r&&r.box>=2}).length;
  let h=`<div class="stack"><h1>Kardynały</h1><p class="muted">Sformułowania i pomyłki, za które CKE nie daje punktu – z kluczy, sprawozdań CKE i typowych „kardynałów”. <s class="blz">Przekreślone</s> – tak nie pisz, <b class="bld">zielone</b> – tak jest dobrze.</p>
  <button class="btn block big" data-on="startFc('bl_all')">Ćwicz wszystkie kardynały (${kn}/${cs.length} opanowanych) ▸</button>`;
@@ -1128,6 +1208,7 @@ function render(){
  else if(p[0]==="wiedza"){html=vWiedza(p[1]);v="wiedza"}
  else if(p[0]==="notatki"){html=vNotatki(p[1]);v="notatki"}
  else if(p[0]==="kardynaly"){html=vKard(p[1]);v="kardynaly"}
+ else if(p[0]==="klucz"){html=vKlucz(p[1]);v="klucz"}
  else html=vDzis();
  $("#app").innerHTML=html;openRestore();
  document.querySelectorAll("nav.tabs a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
