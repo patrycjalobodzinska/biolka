@@ -1048,8 +1048,8 @@ function vBledy(){
  if(qw.length)h+=`<section class="panel"><h3>Quiz</h3>${qw.map(x=>`<div class="wl"><p class="small muted">${esc(tName(x.t))}</p><p>${esc(x.q)}</p><p class="small" style="color:var(--ok);font-weight:700;margin-top:4px">✓ ${esc(rightText(x))}</p></div>`).join("")}</section>`;
  if(et.length)h+=`<section class="panel"><h3>Zadania</h3>${et.map(id=>{const z=ZADANIA.find(x=>x.id===id),r=S.tasks[id],v=S.errors[id];return `<a class="wl" style="display:block;text-decoration:none;color:inherit" href="#zad/${id}"><div class="row between"><span style="font-weight:700">${esc(z.src)}</span><span class="chip ${v.due<=today?"bad":""}">${v.due<=today?"do powtórki":"od "+fmt(v.due)}</span></div><p class="small muted">Ostatnio ${r?r.score:0}/${z.max} pkt · ${esc(tName(z.topic))}</p>${noteTxt(id)?`<p class="small" style="margin-top:4px">📝 ${esc(noteTxt(id))}</p>`:""}</a>`}).join("")}</section>`;
  return h+`</div>`}
-/* ---------- zakres: tylko formuła 2015 (domyślnie) albo wszystko; zapisywane na koncie ---------- */
-const f15Only=()=>noteTxt("cfg_f15")!=="0";
+/* ---------- zakres: wszystkie formuły (domyślnie) albo tylko formuła 2015; zapisywane na koncie ---------- */
+const f15Only=()=>noteTxt("cfg_f15")==="1";
 window.setF15=v=>{S.notes["cfg_f15"]={t:v?"1":"0",at:Date.now()};save();const y=scrollY;render();scrollTo(0,y)};
 const inScope=z=>!z.cke||!f15Only()||formOf(SHEET(z.sh))==="f15";
 const f15Bar=(extra)=>`<div class="row between" style="gap:8px"><span class="small muted">${f15Only()?`Pokazuję tylko formułę 2015${extra?` · ${extra} dodatkowych ukrytych`:""}`:"Pokazuję wszystkie formuły"}</span><button class="chip" data-on="setF15(${f15Only()?0:1})">${f15Only()?"Pokaż wszystkie":"Tylko formuła 2015"}</button></div>`;
