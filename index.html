@@ -667,6 +667,7 @@ function vDzis(){
   <button class="btn block big" style="margin-top:16px" data-on="startS(${len})" ${mix.length?"":"disabled"}>Start ▸</button>
  </section>
  <div class="kpis"><div class="kpi"><b>${lg.n}</b><span>odpowiedzi dziś</span></div><div class="kpi"><b>${lg.n?Math.round(lg.ok/lg.n*100)+"%":"–"}</b><span>trafność dziś</span></div><div class="kpi"><b>${Math.round(overall()*100)}%</b><span>materiału opanowane</span></div></div>
+ <a class="btn block ghost" style="justify-content:space-between" href="#mix"><span>🎲 Losowa powtórka zadań maturalnych</span><span>›</span></a>
  <section class="panel"><p class="small muted">Plan na dziś</p><p style="margin-top:4px">${hint}</p></section>
  ${nt?`<a class="tcard" href="#t/${nt.id}/podrecznik"><div class="ring" style="--p:0"><span>nowy</span></div><div class="tx"><p class="small muted">Następny temat – przeczytaj przed sesją</p><h3>${esc(nt.name)}</h3></div><span aria-hidden="true">›</span></a>`:""}
  <p class="status muted">${mode==="konto"?(saveErr?"Nie udało się zapisać na koncie. Postępy są w tej przeglądarce.":"Postępy zapisują się na Twoim koncie."):(IS_PWA?"Dane zapisują się na tym telefonie.":"Postępy zapisują się w tej przeglądarce.")+(sb?' <a href="#postepy" style="color:var(--accent);font-weight:600">☁️ Zaloguj się, żeby synchronizować ›</a>':" Kopię zrobisz w zakładce Postępy.")}</p></div>`}
@@ -678,7 +679,7 @@ function dzBtn(did){const L=ZADANIA.filter(z=>dzOf(z)===did&&z.cke&&!dupHidden(z
 function podChips(did,L,cur){const t=POD.t[did]||[];if(!t.length)return "";
  return `<div class="podc">${t.map(([k,nm])=>{const l=L.filter(z=>podOf(z).includes(k));if(!l.length)return "";const dn=l.filter(isDone).length;return `<a class="chip${cur===k?" acc":""}${dn===l.length?" ok":""}" href="#dz/${did}/${k}">${esc(nm)} <span class="small">${dn}/${l.length}</span></a>`}).join("")}</div>`}
 function vTematy(){
- let h=`<div class="stack"><h1>Tematy</h1><p class="muted">Otwórz temat, żeby czytać podręcznik i ćwiczyć fiszki oraz quiz. Kółko pokazuje, ile już umiesz.</p>`;
+ let h=`<div class="stack"><h1>Tematy</h1><p class="muted">Otwórz temat, żeby czytać podręcznik i ćwiczyć fiszki oraz quiz. Kółko pokazuje, ile już umiesz.</p><a class="btn block" style="justify-content:space-between" href="#mix"><span>🎲 Losowa powtórka z działów</span><span>›</span></a>`;
  for(const d of DZIALY){const f=new Date(d.from+"T00:00"),t=new Date(d.to+"T00:00");
   const when=f.getDate()+"."+String(f.getMonth()+1).padStart(2,"0")+"–"+t.getDate()+"."+String(t.getMonth()+1).padStart(2,"0");
   if(!d.ready){h+=`<div class="locked row between"><span><b>${esc(d.name)}</b><br><span class="small muted">Treści pojawią się przed startem działu</span></span><span class="small muted">${when}</span></div>${dzBtn(d.id)}${chOf(d.id).length?`<div style="margin:8px 0 4px">${chOf(d.id).map(c=>`<a class="chip" style="margin:0 6px 6px 0;text-decoration:none" data-vid="${c.s},${c.e}" href="${yt(c.s)}">▶ ${esc(c.n)} · ${hms(c.s)}</a>`).join("")}</div>`:""}`;continue}
@@ -1043,6 +1044,56 @@ function vBledy(){
  if(qw.length)h+=`<section class="panel"><h3>Quiz</h3>${qw.map(x=>`<div class="wl"><p class="small muted">${esc(tName(x.t))}</p><p>${esc(x.q)}</p><p class="small" style="color:var(--ok);font-weight:700;margin-top:4px">✓ ${esc(rightText(x))}</p></div>`).join("")}</section>`;
  if(et.length)h+=`<section class="panel"><h3>Zadania</h3>${et.map(id=>{const z=ZADANIA.find(x=>x.id===id),r=S.tasks[id],v=S.errors[id];return `<a class="wl" style="display:block;text-decoration:none;color:inherit" href="#zad/${id}"><div class="row between"><span style="font-weight:700">${esc(z.src)}</span><span class="chip ${v.due<=today?"bad":""}">${v.due<=today?"do powtórki":"od "+fmt(v.due)}</span></div><p class="small muted">Ostatnio ${r?r.score:0}/${z.max} pkt · ${esc(tName(z.topic))}</p>${noteTxt(id)?`<p class="small" style="margin-top:4px">📝 ${esc(noteTxt(id))}</p>`:""}</a>`}).join("")}</section>`;
  return h+`</div>`}
+/* ---------- losowa powtórka: mix zadań CKE z wybranych działów, najpierw niezrobione i błędne ---------- */
+const MIXK="bio61mix";
+const mixGet=()=>{try{return JSON.parse(localStorage.getItem(MIXK))||{}}catch(e){return {}}};
+const mixSet=m=>{try{localStorage.setItem(MIXK,JSON.stringify(m))}catch(e){}};
+const mixCfg=()=>{const m=mixGet();return {n:m.n||50,dz:m.dz||[]}};
+const mixPrio=z=>{const r=recOf(z);return (r&&r.score<z.max)||(!r&&!isDone(z))||S.errors[z.id]};
+const mixPool=dz=>ZADANIA.filter(z=>z.cke&&!dupHidden(z)&&dz.includes(dzOf(z))&&!pozaOf(z)&&!((f23Of(z)||{}).s==="nie"));
+window.mixN=n=>{const m=mixGet();m.n=n;mixSet(m);render()};
+window.mixAll=v=>{const m=mixGet();m.dz=v?DZIALY.filter(d=>mixPool([d.id]).length).map(d=>d.id):[];mixSet(m);render()};
+document.addEventListener("change",e=>{const c=e.target.closest("[data-mixdz]");if(c){const m=mixGet(),s=new Set(m.dz||[]);c.checked?s.add(c.dataset.mixdz):s.delete(c.dataset.mixdz);m.dz=[...s];mixSet(m);const y=scrollY;render();scrollTo(0,y);return}
+ const n=e.target.closest("[data-mixn]");if(n){const v=Math.max(1,Math.min(300,parseInt(n.value)||50));mixN(v)}});
+window.mixStart=()=>{const c=mixCfg(),pool=mixPool(c.dz);if(!pool.length)return;
+ const a=shuffle(pool.filter(mixPrio)),b=shuffle(pool.filter(z=>!mixPrio(z))),pick=a.concat(b).slice(0,c.n);
+ /* podpunkty jednego zadania obok siebie i po kolei, zadania w losowej kolejności */
+ const g={};for(const z of pick)(g[z.tk]=g[z.tk]||[]).push(z);
+ const ids=shuffle(Object.keys(g)).flatMap(k=>g[k].sort((x,y)=>x.n.localeCompare(y.n,"pl",{numeric:true})).map(z=>z.id));
+ const m=mixGet();m.run={ids,i:0,at:Date.now()};mixSet(m);location.hash="mix/0"};
+window.mixScore=(i,n)=>{const m=mixGet(),id=m.run&&m.run.ids[i];if(!id)return;setScore(id,n);S.done[id]={v:1,at:Date.now()};save();m.run.i=i+1;mixSet(m);location.hash="mix/"+(i+1)};
+window.mixEnd=()=>{const m=mixGet();delete m.run;mixSet(m);location.hash="mix"};
+function vMixSetup(){const c=mixCfg(),run=mixGet().run,pool=mixPool(c.dz),pr=pool.filter(mixPrio).length,take=Math.min(c.n,pool.length);
+ const ds=DZIALY.map(d=>{const l=mixPool([d.id]);return {d,l,p:l.filter(mixPrio).length}}).filter(x=>x.l.length);
+ let h=`<button class="back" data-on="location.hash='tematy'">‹ Tematy</button><h1>Losowa powtórka</h1><p class="muted">Mix zadań maturalnych CKE z wybranych działów, ze wskazówkami i odpowiedzią z klucza. Najpierw losują się zadania jeszcze niezrobione i te, w których straciłaś punkty.</p><div class="stack" style="margin-top:14px">`;
+ if(run&&run.i<run.ids.length)h+=`<a class="btn block" href="#mix/${run.i}">Wróć do przerwanej powtórki (${run.i}/${run.ids.length}) ›</a>`;
+ h+=`<section class="panel"><h3>Ile zadań?</h3><div class="seg" role="group" aria-label="Liczba zadań" style="margin-top:10px">${[10,20,30,50].map(n=>`<button aria-pressed="${n===c.n}" data-on="mixN(${n})">${n}</button>`).join("")}</div>
+ <label class="small muted" style="display:flex;align-items:center;gap:8px;margin-top:10px">Inna liczba: <input type="number" min="1" max="300" inputmode="numeric" data-mixn value="${c.n}" style="width:90px;border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit;background:var(--bg);color:var(--ink)"></label></section>
+ <section class="panel"><div class="row between"><h3>Działy</h3><span><button class="chip" data-on="mixAll(1)">Wszystkie</button> <button class="chip" data-on="mixAll(0)">Żaden</button></span></div>
+ ${ds.map(x=>`<label class="crit"><input type="checkbox" data-mixdz="${x.d.id}"${c.dz.includes(x.d.id)?" checked":""}><span><b>${esc(x.d.name)}</b><br><span class="small muted">${x.p} do zrobienia lub błędnych · ${x.l.length} wszystkich</span></span></label>`).join("")}</section>
+ <p class="small muted">${pool.length?`Wylosuje się ${take} ${plural(take,"zadanie","zadania","zadań")}: ${Math.min(pr,take)} niezrobionych lub błędnych${take>pr?`, ${take-pr} już zrobionych dobrze`:""}. Pomijam zadania spoza Twojej formuły 2015.`:"Zaznacz przynajmniej jeden dział."}</p>
+ <button class="btn block big" data-on="mixStart()"${pool.length?"":" disabled"}>Losuj ${take||""} ${plural(take,"zadanie","zadania","zadań")} ▸</button>`;
+ return h+`</div>`}
+function vMix(ix){const run=mixGet().run;if(ix===undefined||ix===""||!run)return vMixSetup();
+ const i=Math.max(0,Math.min(+ix||0,run.ids.length)),L=run.ids.length;
+ if(i>=L){const zs=run.ids.map(id=>ZADANIA.find(z=>z.id===id)).filter(Boolean),rated=zs.filter(z=>S.tasks[z.id]&&S.tasks[z.id].at>=run.at);
+  const got=rated.reduce((s,z)=>s+S.tasks[z.id].score,0),pts=rated.reduce((s,z)=>s+z.max,0),bad=rated.filter(z=>S.tasks[z.id].score<z.max);
+  return `<div class="stack"><h1>Koniec powtórki</h1><section class="panel"><p class="sumbig">${got}/${pts}</p><p class="muted">pkt · ocenione ${rated.length} z ${L} ${plural(L,"zadania","zadań","zadań")}</p></section>
+  ${bad.length?`<section class="panel"><h3>Do poprawy (${bad.length})</h3><p class="small muted">Trafiły do zakładki Błędy i przy następnej powtórce wylosują się w pierwszej kolejności.</p>${bad.map(z=>`<a class="wl" style="display:block;text-decoration:none;color:inherit" href="#mix/${run.ids.indexOf(z.id)}"><div class="row between"><b>${esc(z.src)}</b><span class="chip bad">${S.tasks[z.id].score}/${z.max}</span></div></a>`).join("")}</section>`:""}
+  <button class="btn block big" data-on="mixEnd()">Nowa powtórka ▸</button></div>`}
+ const z=ZADANIA.find(x=>x.id===run.ids[i]);if(!z)return vMixSetup();
+ const sh=SHEET(z.sh),t=CKE_T[z.tk],prev=ZADANIA.find(x=>x.id===run.ids[i-1]),same=prev&&prev.tk===z.tk,r=recOf(z),w=CKE_W[z.id];
+ const intro=ckBlocks(t.intro,z.tk+":i",false),rest=ckBlocks(z.s.pre,z.id+":p",false)+ckBlocks(z.s.q,z.id+":q",false);
+ let h=`<div class="sbar"><button class="x" aria-label="Zakończ powtórkę" data-on="location.hash='mix'">×</button><div class="prog"><i style="width:${Math.round(i/L*100)}%"></i></div><span class="small muted">${i+1}/${L}</span></div>
+ <p class="small muted">${esc(sh.name)} · ${esc(sh.f)} · ${z.max} pkt · ${esc((DZIALY.find(d=>d.id===z.dz)||{}).name||"")}</p><h2>Zadanie ${esc(z.n)}</h2>
+ <p style="margin:4px 0 2px">${podOf(z).map(k=>`<span class="chip acc" style="margin:0 6px 4px 0">${esc(podName(z.dz,k))}</span>`).join("")}${r?`<span class="chip ${r.score===z.max?"ok":"bad"}">wcześniej ${r.score}/${z.max}</span>`:isDone(z)?`<span class="chip ok">przerobione</span>`:`<span class="chip">nowe</span>`}</p>
+ <div class="stack" style="margin-top:12px"><section class="panel"><div class="ck">${same&&intro?`<details><summary class="small muted" style="cursor:pointer;margin-bottom:8px">Wstęp do zadania (ten sam co w poprzednim)</summary>${intro}</details>`:intro}${rest}</div>
+ <div class="row" style="margin-top:10px"><a class="btn ghost" target="_blank" rel="noopener" href="${sh.arkusz}">Arkusz PDF</a><a class="chip" style="text-decoration:none" href="#zad/${z.id}">Pełne zadanie ›</a></div></section>
+ ${w?`<details class="ncard wz"><summary>💡 Wskazówki</summary><div class="bd">${wzList(w)}</div></details>`:""}
+ <details class="panel official"><summary style="cursor:pointer;font-weight:700">✅ Odpowiedź z klucza CKE</summary><div class="ck" style="margin-top:8px">${ckKey(z)}</div>
+ <p class="small muted" style="margin-top:10px">Ile punktów byś dostała?</p><div class="row" style="margin-top:8px">${Array.from({length:z.max+1},(_,k)=>z.max-k).map(n=>`<button class="btn ${n===z.max?"ok":n===0?"bad":"ghost"}" data-on="mixScore(${i},${n})">${n} pkt</button>`).join("")}</div></details>
+ <div class="row between" style="gap:8px">${i>0?`<a class="btn ghost" style="flex:1;justify-content:center" href="#mix/${i-1}">‹ Poprzednie</a>`:`<span style="flex:1"></span>`}<a class="btn" style="flex:1;justify-content:center" href="#mix/${i+1}">${i+1<L?"Pomiń ›":"Zakończ ✓"}</a></div></div>`;
+ return h}
 function rightText(x){if(x.k==="pf")return x.a?"Prawda":"Fałsz";if(x.k==="para")return x.p.map(p=>p[0]+" – "+p[1]).join("; ");return x.o[x.a]}
 
 /* ---------- sesja ---------- */
@@ -1210,6 +1261,7 @@ function render(){
  else if(p[0]==="quiz"){html=vQuizDz(p[1]);v="tematy"}
  else if(p[0]==="dz"){html=vDz(p[1],p[2]);v="tematy"}
  else if(p[0]==="ark"){html=vArk(p[1]);v="tematy"}
+ else if(p[0]==="mix"){html=vMix(p[1]);v="tematy"}
  else if(p[0]==="postepy"){html=vPostepy();v="postepy"}
  else if(p[0]==="bledy"){html=vBledy();v="bledy"}
  else if(p[0]==="wiedza"){html=vWiedza(p[1]);v="wiedza"}
