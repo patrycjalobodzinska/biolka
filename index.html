@@ -67,7 +67,6 @@ button{font:inherit;color:inherit}
 .pkv{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
 .pkd.ok{box-shadow:inset 4px 0 0 var(--ok)}.pkd.bad{box-shadow:inset 4px 0 0 var(--bad)}
 .pkhero .ring{flex:none}
-@media (max-width:420px){nav.tabs a{font-size:.6rem;letter-spacing:-.02em}}
 .bl{padding:8px 0;border-bottom:1px solid var(--line)}.bl:last-child{border-bottom:0}.bl p{margin:2px 0}.blz,.blz s{color:var(--bad);text-decoration:line-through;text-decoration-thickness:2px;font-weight:600}.bld{color:var(--ok);font-weight:800}.blp>summary{cursor:pointer;font-weight:700;color:var(--bad);min-height:28px}
 .wzk{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}.wzk>summary{cursor:pointer;font-weight:700;color:var(--ok);min-height:28px}.wzk .ck{margin-top:6px}
 .podc{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.podc .chip{text-decoration:none}
@@ -106,6 +105,7 @@ button{font:inherit;color:inherit}
 .ring{--p:0;width:48px;height:48px;border-radius:50%;flex:none;background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--sunk) 0);display:grid;place-items:center}
 .ring span{width:36px;height:36px;border-radius:50%;background:var(--surface);display:grid;place-items:center;font-size:.72rem;font-weight:800}
 /* topics */
+.tcard.now{border:2px solid var(--accent)}.etn{width:30px;height:30px;border-radius:50%;background:var(--sunk);display:grid;place-items:center;font-weight:800;font-size:.9rem;flex:none}.now .etn{background:var(--accent);color:var(--accent-ink)}.fin .etn{background:var(--ok-soft);color:var(--ok)}.tcard .gbar{margin-top:8px}
 .tcard{display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;padding:14px;border-radius:16px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
 .tcard+.tcard{margin-top:8px}
 .tnav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.tnav .btn{gap:8px;justify-content:space-between;min-width:0;padding-left:12px;padding-right:12px}.tnav .small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
@@ -249,8 +249,7 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
 /* nav */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:20}
 body.sess nav.tabs{display:none}
-nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(8,1fr)}
-@media (max-width:520px){nav.tabs .in{display:flex}nav.tabs .in a{flex:1 1 auto;white-space:nowrap;padding-left:1px;padding-right:1px}}
+nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
 nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 10px;text-decoration:none;color:var(--muted);font-size:.68rem;font-weight:700;position:relative;min-height:56px;letter-spacing:-.01em}
 nav.tabs a svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav.tabs a[aria-current="page"]{color:var(--accent)}
@@ -308,13 +307,10 @@ nav.tabs a[aria-current="page"]{color:var(--accent)}
 <div id="vb" role="dialog" aria-modal="true" aria-label="Film"><div class="bar"><span id="vbc"></span><a id="vbo" target="_blank" rel="noopener">YouTube ↗</a><button data-on="closeVid()">Zamknij</button></div><div class="sc"><iframe id="vbi" title="Film" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div>
 <nav class="tabs" aria-label="Nawigacja"><div class="in">
 <a href="#dzis" data-v="dzis"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>Dziś</a>
-<a href="#tematy" data-v="tematy"><svg viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></svg>Tematy</a>
+<a href="#tematy" data-v="tematy"><svg viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></svg>Plan</a>
+<a href="#arkusze" data-v="arkusze"><svg viewBox="0 0 24 24"><path d="M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6"/></svg>Arkusze</a>
+<a href="#powtorki" data-v="powtorki"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/></svg>Powtórki<span id="bb"></span></a>
 <a href="#postepy" data-v="postepy"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>Postępy</a>
-<a href="#wiedza" data-v="wiedza"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>Wiedza</a>
-<a href="#notatki" data-v="notatki"><svg viewBox="0 0 24 24"><path d="M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6"/></svg>Notatki</a>
-<a href="#klucz" data-v="klucz"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg>Klucz</a>
-<a href="#kardynaly" data-v="kardynaly"><svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M7 7h10M7 17h6"/></svg>Kardynały</a>
-<a href="#bledy" data-v="bledy"><svg viewBox="0 0 24 24"><path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="9"/></svg>Błędy<span id="bb"></span></a>
 </div></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="cke/data.js"></script>
@@ -365,6 +361,21 @@ const DZIALY=[
 {id:"d6",name:"Różnorodność organizmów i rośliny",from:"2027-03-01",to:"2027-03-21"},
 {id:"d7",name:"Ewolucja i ekologia",from:"2027-03-22",to:"2027-04-04"},
 {id:"d8",name:"Arkusze na czas",from:"2027-04-05",to:"2027-05-09"}];
+
+/* plan nauki: etapy w kolejności; p = działy i ich podrozdziały (bez listy = cały dział), def = tu trafiają zadania działu bez pasującego podrozdziału */
+const ETAPY=[
+{id:"d0",name:"Badania przyrodnicze",from:"2026-11-02",to:"2026-11-08",p:{d0:0}},
+{id:"d1",name:"Chemiczne podstawy życia",from:"2026-11-09",to:"2026-11-22",p:{d1:0}},
+{id:"d2",name:"Komórka i podziały komórkowe",from:"2026-11-23",to:"2026-12-06",p:{d2:0}},
+{id:"d3",name:"Metabolizm: enzymy, oddychanie, fotosynteza",from:"2026-12-07",to:"2027-01-10",p:{d3:0}},
+{id:"cz1",name:"Człowiek 1: pokarm, oddech, krew, odporność, hormony",from:"2027-01-11",to:"2027-01-27",p:{d4:["c","d","e","f","j"]},tip:"Zacznij od układu pokarmowego. Przed startem powtórz transport przez błony, enzymy i oddychanie komórkowe."},
+{id:"gen",name:"Genetyka i biotechnologia",from:"2027-01-28",to:"2027-02-17",p:{d5:0},tip:"Najpierw droga od genu do białka, potem krzyżówki, na końcu mutacje i biotechnologia."},
+{id:"ewe",name:"Ewolucja i ekologia",from:"2027-02-18",to:"2027-02-28",p:{d7:0},tip:"Teorii jest mało, ale większość punktów to zadania „wyjaśnij” i „uzasadnij”. Ćwicz pełne odpowiedzi."},
+{id:"ros",name:"Rośliny",from:"2027-03-01",to:"2027-03-13",p:{d6:["f","g","h"]},tip:"Przed startem powtórz fotosyntezę."},
+{id:"cz2",name:"Człowiek 2: nerwy, skóra, ruch, wydalanie, zmysły, rozmnażanie",from:"2027-03-14",to:"2027-03-21",p:{d4:["h","a","b","g","i","k","l"]},def:1,tip:"Jeśli masz opóźnienie, skróć właśnie ten etap: daje najmniej punktów."},
+{id:"roz",name:"Zwierzęta, bakterie, wirusy, grzyby, protisty",from:"2027-03-22",to:"2027-04-04",p:{d6:["k","i","j","d","c","b","e","a"]},def:1,tip:"Zacznij od zwierząt, bo dają większość punktów. Ucz się cech z tabel porównawczych."}];
+/* pewniaki: podrozdziały, które były prawie na każdym arkuszu formuły 2015, i tematy z czołówki zestawień maturalnych */
+const PEWNE=new Set(["d0/a","d0/b","d2/c","d3/c","d4/e","d5/a","d5/c1","d5/c2","d6/f","d6/h","d7/a","d7/e","d7/g"]);
 
 const TEMATY=[
 {id:"t6",dzial:"d0",name:"Metodyka badań",note:[]},
@@ -650,11 +661,8 @@ function sessLen(){try{return Number(localStorage.getItem("bio61len"))||25}catch
 window.setLen=n=>{try{localStorage.setItem("bio61len",String(n))}catch(e){}render()};
 
 function vDzis(){
- const days=Math.ceil((MATURA-new Date())/864e5),st=streak(),len=sessLen(),p=buildPlan(len,{dry:1}),wd=new Date().getDay();
- const lg=S.log[dayNum()]||{n:0,ok:0,min:0};
+ const days=Math.ceil((MATURA-new Date())/864e5),st=streak(),len=sessLen(),p=buildPlan(len,{dry:1});
  const mix=[];if(p.due.length)mix.push(`${p.due.length} ${plural(p.due.length,"powtórka","powtórki","powtórek")}`);if(p.nw.length)mix.push(`${p.nw.length} ${plural(p.nw.length,"nowa fiszka","nowe fiszki","nowych fiszek")}`);if(p.qz.length)mix.push(`${p.qz.length} ${plural(p.qz.length,"pytanie","pytania","pytań")} quizu`);if(p.zd.length)mix.push(`${p.zd.length} zad. maturalne`);
- const hint=wd>=1&&wd<=4?"Dzień pracy: wystarczy 10 minut, żeby nie stracić serii.":wd===5?"Piątek: dzień na nowy temat. Wybierz 45 minut.":wd===6?"Sobota: zrób sesję 45 min i zadania maturalne z tematu.":"Niedziela: przejrzyj zakładkę Błędy.";
- const nt=nextTopic();
  return `<div class="stack">
  <div class="top"><div><p class="muted small">${hello()}</p><h1>Do matury ${days} dni</h1></div><span class="chip gold" title="Dni nauki z rzędu">🔥 ${st} ${plural(st,"dzień","dni","dni")}</span></div>
  ${sess&&!sess.done?`<a class="btn block ghost" href="#sesja">Wróć do przerwanej sesji (${sess.i}/${sess.items.length})</a>`:""}
@@ -666,11 +674,7 @@ function vDzis(){
   ${p.intro?`<p class="small" style="margin-top:10px;opacity:.9">Nowy temat w tej sesji: <b>${esc(tName(p.intro))}</b></p>`:""}
   <button class="btn block big" style="margin-top:16px" data-on="startS(${len})" ${mix.length?"":"disabled"}>Start ▸</button>
  </section>
- <div class="kpis"><div class="kpi"><b>${lg.n}</b><span>odpowiedzi dziś</span></div><div class="kpi"><b>${lg.n?Math.round(lg.ok/lg.n*100)+"%":"–"}</b><span>trafność dziś</span></div><div class="kpi"><b>${Math.round(overall()*100)}%</b><span>materiału opanowane</span></div></div>
- ${pacePanel()}${dayPanel()}
- <a class="btn block ghost" style="justify-content:space-between" href="#mix"><span>🎲 Losowa powtórka zadań maturalnych</span><span>›</span></a>
- <section class="panel"><p class="small muted">Plan na dziś</p><p style="margin-top:4px">${hint}</p></section>
- ${nt?`<a class="tcard" href="#t/${nt.id}/podrecznik"><div class="ring" style="--p:0"><span>nowy</span></div><div class="tx"><p class="small muted">Następny temat – przeczytaj przed sesją</p><h3>${esc(nt.name)}</h3></div><span aria-hidden="true">›</span></a>`:""}
+ ${planPanel()}${dayPanel()}
  <p class="status muted">${mode==="konto"?(saveErr?"Nie udało się zapisać na koncie. Postępy są w tej przeglądarce.":"Postępy zapisują się na Twoim koncie."):(IS_PWA?"Dane zapisują się na tym telefonie.":"Postępy zapisują się w tej przeglądarce.")+(sb?' <a href="#postepy" style="color:var(--accent);font-weight:600">☁️ Zaloguj się, żeby synchronizować ›</a>':" Kopię zrobisz w zakładce Postępy.")}</p></div>`}
 
 function overall(){const t=readyT();return t.length?t.reduce((s,x)=>s+mastery(x.id),0)/t.length:0}
@@ -679,15 +683,36 @@ function ring(p,label){return `<div class="ring" style="--p:${Math.round(p*100)}
 function dzBtn(did){const L=ZADANIA.filter(z=>dzOf(z)===did&&z.cke&&!dupHidden(z)&&inScope(z)),n=L.length+Object.values(S.my).filter(m=>m.dz===did&&!m.del).length;return `<a class="btn block ghost" style="margin:8px 0;justify-content:space-between" href="#dz/${did}"><span>📝 Zadania maturalne CKE${n?` (${n})`:""}</span><span>›</span></a>${podChips(did,L)}`}
 function podChips(did,L,cur){const t=POD.t[did]||[];if(!t.length)return "";
  return `<div class="podc">${t.map(([k,nm])=>{const l=L.filter(z=>podOf(z).includes(k));if(!l.length)return "";const dn=l.filter(isDone).length;return `<a class="chip${cur===k?" acc":""}${dn===l.length?" ok":""}" href="#dz/${did}/${k}">${esc(nm)} <span class="small">${dn}/${l.length}</span></a>`}).join("")}</div>`}
-function vTematy(){
- let h=`<div class="stack"><h1>Tematy</h1><p class="muted">Otwórz temat, żeby czytać podręcznik i ćwiczyć fiszki oraz quiz. Kółko pokazuje, ile już umiesz.</p><a class="btn block" style="justify-content:space-between" href="#mix"><span>🎲 Losowa powtórka z działów</span><span>›</span></a>`;
- for(const d of DZIALY){const f=new Date(d.from+"T00:00"),t=new Date(d.to+"T00:00");
-  const when=f.getDate()+"."+String(f.getMonth()+1).padStart(2,"0")+"–"+t.getDate()+"."+String(t.getMonth()+1).padStart(2,"0");
-  if(!d.ready){h+=`<div class="locked row between"><span><b>${esc(d.name)}</b><br><span class="small muted">Treści pojawią się przed startem działu</span></span><span class="small muted">${when}</span></div>${dzBtn(d.id)}${chOf(d.id).length?`<div style="margin:8px 0 4px">${chOf(d.id).map(c=>`<a class="chip" style="margin:0 6px 6px 0;text-decoration:none" data-vid="${c.s},${c.e}" href="${yt(c.s)}">▶ ${esc(c.n)} · ${hms(c.s)}</a>`).join("")}</div>`:""}`;continue}
-  h+=`<div class="dzh"><h3>${esc(d.name)}</h3><span class="small muted">${when}</span></div><a class="btn block ghost" style="margin-bottom:8px;justify-content:space-between" href="#quiz/${d.id}"><span>🎯 Quiz z całego działu</span><span>›</span></a>${dzBtn(d.id)}`+chOf(d.id).map(c=>`<a class="chip" style="margin:0 6px 8px 0;text-decoration:none" data-vid="${c.s},${c.e}" href="${yt(c.s)}">▶ ${esc(c.n)} · ${hms(c.s)}</a>`).join("");
-  for(const tp of TEMATY.filter(x=>x.dzial===d.id)){const g=tProg(tp.id);
-   h+=`<a class="tcard" id="tc-${tp.id}" href="#t/${tp.id}/podrecznik">${tRing(tp.id)}<div class="tx"><h3>${esc(tp.name)}</h3><p class="small muted">${g.n?`${g.d}/${g.n} ${plural(g.n,"zadanie maturalne","zadań maturalnych","zadań maturalnych")} przerobione`:"Brak zadań maturalnych"}</p></div><span aria-hidden="true">›</span></a>`}}
- return h+arkList()+`</div>`}
+function etCard(e,i,now){const st=etStat(e.id),fin=st.l.length&&st.d===st.l.length;
+ return `<a class="tcard${now?" now":""}${fin?" fin":""}" id="et-${e.id}" href="#etap/${e.id}"><span class="etn">${fin?"✓":i+1}</span><div class="tx">${now?`<p class="small" style="color:var(--accent);font-weight:700">Teraz</p>`:""}<h3>${esc(e.name)}</h3><p class="small muted" style="margin-top:2px">${etWhen(e)} · ${pktT(PKT.e[e.id]||0)} · ${st.d}/${st.l.length} zadań</p><div class="gbar"><i style="width:${Math.round(st.p*100)}%"></i></div></div><span aria-hidden="true">›</span></a>`}
+function vTematy(){const now=etNow(),ni=now?ETAPY.indexOf(now):ETAPY.length,old=ETAPY.slice(0,ni),dS=etStat("d0");
+ let h=`<div class="stack"><h1>Plan</h1><p class="muted">Ucz się po kolei. Punkty to średnia z ${PKT.n} matur formuły 2015.</p>`;
+ if(old.length)h+=`<details class="panel" data-k="et:old"><summary style="cursor:pointer"><b>Wcześniejsze etapy</b> <span class="small muted">· ${old.length}</span></summary><div style="margin-top:10px">${old.map((e,i)=>etCard(e,i)).join("")}</div></details>`;
+ h+=`<div>${ETAPY.slice(ni).map((e,i)=>etCard(e,ni+i,e===now)).join("")}<a class="tcard${now?"":" now"}" href="#arkusze"><span class="etn">${ETAPY.length+1}</span><div class="tx"><h3>Arkusze na czas</h3><p class="small muted" style="margin-top:2px">od ${fmt(etDay(ARK_START))} do matury</p></div><span aria-hidden="true">›</span></a></div>`;
+ h+=`<section class="panel"><h3>Co tydzień, niezależnie od etapu</h3><p class="small muted" style="margin:4px 0 10px">Kilka zadań z doświadczeń: ${pktT(PKT.e.d0||0)} na maturze. Masz ${dS.d}/${dS.l.length}.</p><a class="btn block ghost" href="#dz/d0">Zadania z doświadczeń ›</a></section>`;
+ return h+`</div>`}
+function vEtap(id){const e=etGet(id);if(!e)return vTematy();const st=etStat(id),ds=Object.keys(e.p),tp=TEMATY.filter(t=>ds.includes(t.dzial)),L=ZADANIA.filter(z=>z.cke&&!dupHidden(z)&&inScope(z)&&etOf(z)===id);
+ const ready=ds.every(d=>(DZIALY.find(x=>x.id===d)||{}).ready)&&tp.length,pods=ds.flatMap(d=>(POD.t[d]||[]).filter(([k])=>!e.p[d]||e.p[d].includes(k)).map(([k,nm])=>({d,k,nm,pt:PKT.p[d+"/"+k]||0,l:ZADANIA.filter(z=>z.cke&&!dupHidden(z)&&inScope(z)&&dzOf(z)===d&&podOf(z).includes(k))}))).filter(x=>x.l.length);
+ let h=`<button class="back" data-on="location.hash='tematy'">‹ Plan</button><p class="small muted">Etap ${ETAPY.indexOf(e)+1} · ${etWhen(e)} · ${pktT(PKT.e[id]||0)} na maturze</p><h2>${esc(e.name)}</h2><div class="stack" style="margin-top:14px">`;
+ if(e.tip)h+=`<p class="pkw">${esc(e.tip)}</p>`;
+ if(ready)h+=`<div class="dzh"><h3>1. Przeczytaj i zrób fiszki</h3></div><div>${tp.map(t=>{const g=tProg(t.id);return `<a class="tcard" id="tc-${t.id}" href="#t/${t.id}/podrecznik">${tRing(t.id)}<div class="tx"><h3>${esc(t.name)}</h3><p class="small muted">${g.n?`${g.d}/${g.n} zadań maturalnych`:"Podręcznik, fiszki i quiz"}</p></div><span aria-hidden="true">›</span></a>`}).join("")}</div>`;
+ else h+=`<div class="dzh"><h3>1. Przeczytaj w wademekum</h3></div><p class="small muted">Stron z podręcznika do tego etapu jeszcze nie ma w aplikacji. Czytaj jeden podrozdział naraz i od razu rób z niego zadania.</p>`;
+ const ch=ds.flatMap(chOf);if(ch.length)h+=`<details class="panel" data-k="film"><summary style="cursor:pointer"><b>Filmy</b> <span class="small muted">· ${ch.length}</span></summary><div style="margin-top:10px">${ch.map(c=>`<a class="chip" style="margin:0 6px 8px 0;text-decoration:none" data-vid="${c.s},${c.e}" href="${yt(c.s)}">▶ ${esc(c.n)} · ${hms(c.s)}</a>`).join("")}</div></details>`;
+ h+=`<div class="dzh"><h3>2. Zrób zadania maturalne</h3><span class="small muted">${st.d}/${st.l.length}</span></div><div>${pods.map(x=>{const dn=x.l.filter(isDone).length;return `<a class="tcard" href="#dz/${x.d}/${x.k}">${ring(dn/x.l.length)}<div class="tx"><h3>${esc(x.nm)}</h3><p class="small muted" style="margin-top:2px">${pktT(x.pt)} · ${dn}/${x.l.length} zadań</p>${PEWNE.has(x.d+"/"+x.k)?`<span class="chip gold" style="margin-top:6px">⭐ pewniak</span>`:""}</div><span aria-hidden="true">›</span></a>`}).join("")}</div>`;
+ h+=`<div class="dzh"><h3>3. Sprawdź się</h3></div><button class="btn block" data-on="mixStage('${id}')"${etPool(id).length?"":" disabled"}>🎲 Losowe zadania z etapu (${Math.min(mixCfg().n,etPool(id).length)}) ▸</button>`;
+ for(const d of ds){const nm=ds.length>1?": "+(DZIALY.find(x=>x.id===d)||{}).name:"",whole=!e.p[d];
+  if(ready)h+=`<a class="btn block ghost" href="#quiz/${d}">🎯 Quiz z działu${esc(nm)} ›</a>`;
+  if((BL[d]||[]).length)h+=`<a class="btn block ghost" href="#kardynaly/${d}">⚠️ Kardynały${whole?"":" z całego działu"} ›</a>`;
+  h+=`<a class="btn block ghost" href="#dz/${d}">📝 Wszystkie zadania${whole?"":" z całego działu"} i własne ›</a>`}
+ return h+`</div>`}
+/* ---------- arkusze i powtórki ---------- */
+function vArkusze(){return `<div class="stack"><h1>Arkusze</h1>${arkList()}</div>`}
+function vPowtorki(){const e=errCount(),run=mixGet().run,act=run&&run.i<run.ids.length,kn=id=>{const c=cardsOf(id),k=c.filter(x=>{const r=S.cards[x.id];return r&&r.box>=2}).length;return [c.length?k/c.length:0,k,c.length]};
+ const card=(href,ic,t,p,chip)=>`<a class="tcard" href="#${href}"><span class="etn">${ic}</span><div class="tx"><h3>${t}</h3><p class="small muted">${p}</p></div>${chip||""}<span aria-hidden="true">›</span></a>`,bl=kn("bl_all"),pk=kn("pk");
+ return `<div class="stack"><h1>Powtórki</h1>${dayPanel()}
+ <div class="dzh"><h3>Zadania</h3></div><div>${card("bledy","❗","Moje błędy","Zadania i pytania do poprawy, razem z wiedzą do nich",e?`<span class="chip bad">${e}</span>`:"")}${card(act?"mix/"+run.i:"mix","🎲","Losowa powtórka",act?`Przerwana: ${run.i}/${run.ids.length}. Wróć do niej`:"Zadania CKE z wybranych działów")}</div>
+ <div class="dzh"><h3>Jak pisać odpowiedzi</h3></div><div>${card("klucz","🔑","Pod klucz",`Wzory odpowiedzi i trening · ${pk[1]}/${pk[2]} fiszek`)}${card("kardynaly","⚠️","Kardynały",`Sformułowania, które kosztują punkt · ${bl[1]}/${bl[2]} fiszek`)}</div>
+ <div class="dzh"><h3>Wiedza</h3></div><div>${card("wiedza","💡","Wiedza z matury","Fakty i fiszki z zadań CKE, po działach")}${card("notatki","📘","Podstawy","Gimnazjum i zakres podstawowy, też obowiązują w formule 2015")}</div></div>`}
 
 function tNav(tid,tab){const L=readyT(),i=L.findIndex(x=>x.id===tid),a=L[i-1],b=L[i+1];if(i<0)return "";
  return `<div class="tnav">${a?`<a class="btn ghost" href="#t/${a.id}/${tab}"><span>‹</span><span class="small">${esc(a.name)}</span></a>`:"<span></span>"}${b?`<a class="btn ghost" href="#t/${b.id}/${tab}" style="text-align:right"><span class="small">${esc(b.name)}</span><span>›</span></a>`:"<span></span>"}</div>`}
@@ -695,7 +720,7 @@ function vTemat(tid,tab){
  const t=TEMATY.find(x=>x.id===tid);if(!t)return vTematy();tab=tab||"podrecznik";if(tab==="notatka"||tab==="tabele")tab="podrecznik";
  if(!S.read[tid]){S.read[tid]=true;save()}
  const tabs=[["podrecznik","Podręcznik"],["fiszki","Fiszki"],["quiz","Quiz"],["ryciny","Ryciny"],["zadania","Zadania"]];
- let h=`<button class="back" data-on="location.hash='tematy'">‹ Tematy</button>
+ let h=`<button class="back" data-on="location.hash='etap/${(etOfPod(t.dzial)||{}).id}'">‹ Etap</button>
  ${tNav(tid,tab)}<div class="row between" style="margin:2px 0 12px"><div style="flex:1;min-width:0"><p class="small muted">${esc((DZIALY.find(d=>d.id===t.dzial)||{}).name||"")}</p><h2>${esc(t.name)}</h2></div>${tRing(tid)}</div>
  ${sess&&!sess.done&&!sess.empty?`<a class="btn block" href="#sesja" style="margin-bottom:12px">Wróć do sesji (${sess.i}/${sess.items.length}) ▸</a>`:""}
  ${vidPanel(tid,t.dzial)}<div style="height:12px"></div>
@@ -775,7 +800,7 @@ const fcTask=sid=>{const z=sid&&sid.startsWith("ck-")&&ZADANIA.find(x=>x.id===si
 const wzKey=(z,ask)=>`${ask?`<p class="small" style="margin-top:10px"><b>Polecenie:</b> ${esc(askOf(z))}</p>`:""}<details class="wzk"${ask?"":" open"}><summary>✅ Przykładowa odpowiedź (klucz CKE)</summary><div class="ck small">${ckKey(z)}</div></details>`;
 function wzBox(z){const w=CKE_W[z.id];if(!w)return "";return `<details class="ncard wz"><summary>💡 Wiedza do zadania</summary><div class="bd">${wzList(w)}</div></details>`}
 function vWiedza(did,pod){const subs=d=>ZADANIA.filter(z=>z.cke&&z.dz===d&&CKE_W[z.id]&&!dupHidden(z)).sort((a,b)=>rankOf(a)-rankOf(b));
- if(!did)return `<div class="stack"><h1>Wiedza z matury</h1><p class="muted">Fakty, które trzeba mieć w głowie, żeby rozwiązać zadania CKE – zebrane ze wszystkich arkuszy, po działach. Z każdego działu są też fiszki.</p>`+
+ if(!did)return `<div class="stack"><button class="back" data-on="location.hash='powtorki'">‹ Powtórki</button><h1>Wiedza z matury</h1><p class="muted">Fakty, które trzeba mieć w głowie, żeby rozwiązać zadania CKE – zebrane ze wszystkich arkuszy, po działach. Z każdego działu są też fiszki.</p>`+
   DZIALY.filter(d=>subs(d.id).length).map(d=>{const l=subs(d.id),cs=cardsOf("wm_"+d.id),kn=cs.filter(c=>{const r=S.cards[c.id];return r&&r.box>=2}).length;
    return `<a class="tcard" href="#wiedza/${d.id}">${ring(cs.length?kn/cs.length:0)}<div class="tx"><h3>${esc(d.name)}</h3><p class="small muted">${l.length} zadań · ${kn}/${cs.length} fiszek opanowanych</p></div><span aria-hidden="true">›</span></a>`}).join("")+`</div>`;
  const d=DZIALY.find(x=>x.id===did);if(!d)return vWiedza();const l=subs(did),cs=cardsOf("wm_"+did);
@@ -813,9 +838,9 @@ function vCke(z){const sh=SHEET(z.sh),t=CKE_T[z.tk],open=rv===z.id,r=S.tasks[z.i
   <p class="small muted" style="margin-top:10px">Ile punktów przyznałby Ci egzaminator?</p><div class="row" style="margin-top:8px">${Array.from({length:z.max+1},(_,i)=>z.max-i).map(n=>`<button class="btn ${n===z.max?"ok":n===0?"bad":"ghost"}" data-on="scoreCke('${z.id}',${n})">${n} pkt</button>`).join("")}</div></section>`;
  if(r)h+=`<p class="muted small">Ostatni wynik: ${r.score}/${z.max} pkt.</p>`;
  return h+navBtns(z)+`</div>`}
-function vArk(key){const sh=SHEET(key);if(!sh.key)return vTematy();const list=ZADANIA.filter(z=>z.sh===key);
+function vArk(key){const sh=SHEET(key);if(!sh.key)return vArkusze();const list=ZADANIA.filter(z=>z.sh===key);
  const pts=list.reduce((a,z)=>a+z.max,0),got=list.reduce((a,z)=>a+((S.tasks[z.id]||{}).score||0),0);
- return `<button class="back" data-on="location.hash='tematy'">‹ Tematy</button><p class="small muted">${esc(sh.f)} · ${got}/${pts} pkt</p><h2>${esc(sh.name)}</h2><div class="stack" style="margin-top:14px">
+ return `<button class="back" data-on="location.hash='arkusze'">‹ Arkusze</button><p class="small muted">${esc(sh.f)} · ${got}/${pts} pkt</p><h2>${esc(sh.name)}</h2><div class="stack" style="margin-top:14px">
  <div class="row"><a class="btn ghost" target="_blank" rel="noopener" href="${sh.arkusz}">Arkusz PDF</a><a class="btn ghost" target="_blank" rel="noopener" href="${sh.klucz}">Klucz PDF</a>${sh.online?`<a class="btn ghost" target="_blank" rel="noopener" href="${sh.online}">Online</a>`:""}</div>
  <section class="panel">${list.map(z=>{const r=S.tasks[z.id];return `<a class="wl" style="display:block;text-decoration:none;color:inherit" href="#zad/${z.id}"><div class="row between"><b>Zad. ${esc(z.n)}</b>${pozaChip(z)}${dupChip(z,1)}${r?`<span class="chip ${r.score===z.max?"ok":"bad"}">${r.score}/${z.max}</span>`:`<span class="chip">${z.max} pkt</span>`}</div><p class="small muted" style="margin-top:2px">${esc((DZIALY.find(d=>d.id===z.dz)||{}).name||"")} · ${esc(askOf(z).slice(0,90))}${askOf(z).length>90?"…":""}</p></a>`}).join("")}</section></div>`}
 const FORMS=[["f15","Formuła 2015 · Twoja matura"],["f23","Formuła 2023 · nowa, treść w większości wspólna"],["f05","Najstarsze: stara formuła (2005–2020) · dobre do ćwiczeń"]];
@@ -824,7 +849,7 @@ const dupChip=(z,ark)=>{const g=DUPOF[z.id];if(!g)return "";const o=g.filter(id=
 const pozaOf=z=>z.s&&z.s.poza&&formOf(SHEET(z.sh))!=="f15"?z.s.poza:"";
 const f23Of=z=>formOf(SHEET(z.sh))==="f23"?F23[z.sh+":"+z.n]:null;
 const pozaChip=z=>{const f=f23Of(z);if(f&&f.s!=="tak")return `<span class="chip gold" title="${esc(f.w)}">${f.s==="nie"?"brak w formule 2015":"częściowo w formule 2015"}</span>`;return pozaOf(z)?`<span class="chip gold" title="${esc(pozaOf(z))}">poza podstawą</span>`:""};
-function arkList(){return `<div class="dzh"><h3>Arkusze CKE</h3></div><p class="small muted" style="margin-bottom:8px">Treść i klucz 1:1 z arkuszy. Najpierw arkusze formuły 2015, czyli Twojej matury. Zadania z formuły 2023 też się przydają: większość ich treści obowiązuje w formule 2015, a te, które wykraczają poza Twoją podstawę, mają oznaczenie. Te same zadania z kilku arkuszy w działach pokazują się raz (oznaczenie „×2”), a przy zadaniu widać, gdzie jeszcze było i jakie są podobne.</p>`+FORMS.map(([fk,fn])=>{const shs=CKE_SHEETS.filter(sh=>formOf(sh)===fk);if(!shs.length)return "";return `<details class="panel" data-k="f:${fk}"${fk==="f15"?" open":""}><summary style="cursor:pointer"><b>${fn}</b> <span class="small muted">· ${shs.length} ${plural(shs.length,"arkusz","arkusze","arkuszy")}</span></summary>`+shs.map(sh=>{const l=ZADANIA.filter(z=>z.sh===sh.key),d=l.filter(z=>S.tasks[z.id]).length;return `<a class="btn block ghost" style="margin:6px 0;justify-content:space-between" href="#ark/${sh.key}"><span>${esc(sh.name)} <span class="small muted">· ${esc(sh.f)}</span></span><span class="small muted" style="white-space:nowrap">${d}/${l.length} ›</span></a>`}).join("")+`</details>`}).join("")}
+function arkList(){return `<p class="muted">Treść i klucz 1:1 z arkuszy CKE. Formuła 2015 to Twoja matura.</p><details data-k="ark:info"><summary class="small muted" style="cursor:pointer">Co z innymi formułami i oznaczeniami?</summary><p class="small muted" style="margin-top:6px">Większość treści z formuły 2023 obowiązuje też w formule 2015, a zadania spoza Twojej podstawy mają oznaczenie. Zadanie, które było w kilku arkuszach, w działach pokazuje się raz (oznaczenie „×2”).</p></details>`+FORMS.map(([fk,fn])=>{const shs=CKE_SHEETS.filter(sh=>formOf(sh)===fk);if(!shs.length)return "";return `<details class="panel" data-k="f:${fk}"${fk==="f15"?" open":""}><summary style="cursor:pointer"><b>${fn}</b> <span class="small muted">· ${shs.length} ${plural(shs.length,"arkusz","arkusze","arkuszy")}</span></summary>`+shs.map(sh=>{const l=ZADANIA.filter(z=>z.sh===sh.key),d=l.filter(z=>S.tasks[z.id]).length;return `<a class="btn block ghost" style="margin:6px 0;justify-content:space-between" href="#ark/${sh.key}"><span>${esc(sh.name)} <span class="small muted">· ${esc(sh.f)}</span></span><span class="small muted" style="white-space:nowrap">${d}/${l.length} ›</span></a>`}).join("")+`</details>`}).join("")}
 window.scoreCke=(id,n)=>{const a=$("#ans");if(a){S.answers[id]=a.value}setScore(id,n);rv=null;render();window.scrollTo(0,0)};
 const isDone=z=>(DUPOF[z.id]||[z.id]).some(id=>S.done[id]&&S.done[id].v);
 const recOf=z=>{let r=S.tasks[z.id];for(const id of DUPOF[z.id]||[]){const q=S.tasks[id];if(q&&(!r||q.score>r.score))r=q}return r};
@@ -838,7 +863,7 @@ document.addEventListener("change",e=>{const c=e.target.closest("input[data-done
  const f=$("#dzfull");if(f)f.textContent=f.textContent.replace(/^\d+/,gs.filter(x=>x.classList.contains("alldone")).length)});
 function vDz(did,pod){const d=DZIALY.find(x=>x.id===did);if(!d)return vTematy();if(pod&&!podName(did,pod))pod="";
  const allF=ZADANIA.filter(z=>dzOf(z)===did&&!dupHidden(z)),all=allF.filter(inScope),list=pod?all.filter(z=>podOf(z).includes(pod)):all,mine=pod?[]:Object.entries(S.my).filter(([k,v])=>v.dz===did&&!v.del);
- let h=pod?`<button class="back" data-on="location.hash='dz/${did}'">‹ ${esc(d.name)}</button><p class="small muted">Zadania maturalne z podrozdziału</p><h2>${esc(podName(did,pod))}</h2>`:`<button class="back" data-on="location.hash='tematy'">‹ Tematy</button><p class="small muted">Zadania maturalne z działu</p><h2>${esc(d.name)}</h2>`;
+ let h=pod?`<button class="back" data-on="location.hash='etap/${(etOfPod(did,pod)||etOfPod(did)||{}).id}'">‹ Etap</button><p class="small muted">Zadania maturalne z podrozdziału</p><h2>${esc(podName(did,pod))}</h2>`:`<button class="back" data-on="location.hash='etap/${(etOfPod(did)||{}).id}'">‹ Etap</button><p class="small muted">Zadania maturalne z działu</p><h2>${esc(d.name)}</h2>`;
  h+=`<div class="stack" style="margin-top:14px">`;
  if((POD.t[did]||[]).length)h+=`<section class="panel"><h3 style="margin-bottom:8px">Podrozdziały</h3>${pod?`<a class="chip" style="margin:0 6px 6px 0;text-decoration:none" href="#dz/${did}">Cały dział <span class="small">${all.filter(isDone).length}/${all.length}</span></a>`:""}${podChips(did,all.filter(z=>z.cke),pod)}</section>`;
  {const bl=(BL[did]||[]).filter(e=>!pod||e.pod.includes(pod));h+=blBox(bl,"Najczęstsze błędy w tym "+(pod?"podrozdziale":"dziale"),0,pod?(FISZKI["bl_"+did+"_"+pod]?"bl_"+did+"_"+pod:""):"bl_"+did)}
@@ -902,9 +927,9 @@ function vPostepy(){
  <div class="kpis"><div class="kpi"><b>🔥 ${st}</b><span>${plural(st,"dzień","dni","dni")} z rzędu</span></div><div class="kpi"><b>${tot.n}</b><span>odpowiedzi łącznie</span></div><div class="kpi"><b>${tot.min}</b><span>minut w sesjach</span></div></div>
  <section class="panel"><h3>Ostatnie 7 dni</h3><p class="small muted">Liczba odpowiedzi dziennie</p><div class="bars" role="img" aria-label="Odpowiedzi w ostatnich 7 dniach: ${days.map(d=>d[1].n).join(", ")}">${days.map(([d,l])=>`<div class="b${d===today?" today":""}"><small>${l.n||""}</small><i style="height:${Math.round(l.n/mx*100)}%"></i><em>${d===today?"dziś":dn[new Date(d*864e5).getUTCDay()]}</em></div>`).join("")}</div></section>
  <section class="panel"><div class="row between"><h3>Opanowanie materiału</h3><b style="font-size:1.4rem">${Math.round(overall()*100)}%</b></div><div class="meter" style="margin:10px 0"><i style="width:${overall()*100}%"></i></div><p class="small muted">${kn} z ${allC} fiszek opanowanych w działach, które już są w aplikacji. To miara Twojej powtórki, a nie prognoza wyniku matury.</p></section>
- <section class="panel"><h3>Tematy</h3>`;
+ <details class="panel" data-k="pt"><summary style="cursor:pointer"><b>Tematy</b> <span class="small muted">· ${readyT().length}</span></summary>`;
  for(const t of readyT()){const m=mastery(t.id);h+=`<a href="#t/${t.id}/podrecznik" style="display:block;text-decoration:none;color:inherit;padding:10px 0;border-top:1px solid var(--line)"><div class="row between"><span>${esc(t.name)}</span><b>${Math.round(m*100)}%</b></div><div class="meter" style="margin-top:6px"><i style="width:${m*100}%"></i></div></a>`}
- h+=`</section>`;
+ h+=`</details><div class="dzh"><h3>Konto i ustawienia</h3></div>`;
  h+=sbPanel()+bookPanel()+offPanel()+themePanel();
  if(IS_PWA){let le=0;try{le=Number(localStorage.getItem("bio61exp"))||0}catch(e){}const ago=le?Math.floor((Date.now()-le)/864e5):null;
   h+=`<section class="panel"><h3>Kopia zapasowa</h3><p class="small muted" style="margin-top:4px">${sbUser?"Dane są w chmurze, ale kopia w pliku nie zaszkodzi.":"Bez logowania wszystko (postępy, notatki, zdjęcia, własne zadania) jest zapisane tylko na tym urządzeniu. Rób kopię co tydzień i trzymaj ją np. na Dysku Google lub w iCloud."}</p>
@@ -968,7 +993,7 @@ function vKlucz(sub){
  if(sub==="trening")return vPkTrain();
  if(sub&&pkFind(sub)){const x=pkFind(sub);return `<button class="back" data-on="location.hash='klucz'">‹ Pod klucz</button><p class="small muted">Pod klucz</p><h2>${esc(x.v)}</h2><div class="stack" style="margin-top:14px">${pkCard(x,1)}</div>`}
  const n=(PK_DRILL||[]).length,d=pkDone(),g=pkGood(),fc=cardsOf("pk"),kn=fc.filter(c=>{const r=S.cards[c.id];return r&&r.box>=2}).length;
- let h=`<div class="stack"><h1>Pod klucz</h1><p class="muted">Egzaminator nie ocenia, ile umiesz, tylko czy w odpowiedzi jest to, czego wymaga klucz. Tu jest, jak CKE ocenia, wzory odpowiedzi do każdego polecenia i trening na prawdziwych odpowiedziach z kluczy.</p>
+ let h=`<div class="stack"><button class="back" data-on="location.hash='powtorki'">‹ Powtórki</button><h1>Pod klucz</h1><p class="muted">Egzaminator nie ocenia, ile umiesz, tylko czy w odpowiedzi jest to, czego wymaga klucz. Tu jest, jak CKE ocenia, wzory odpowiedzi do każdego polecenia i trening na prawdziwych odpowiedziach z kluczy.</p>
  <section class="panel pkhero"><div class="row" style="gap:14px;flex-wrap:nowrap">${ring(n?g/n:0,`${g}/${n}`)}<div><h3>Oceń jak egzaminator</h3><p class="small muted">${n} prawdziwych odpowiedzi z zadań CKE. Zgadnij, ile dostały punktów, i zobacz dlaczego.</p></div></div>
  <a class="btn block big" style="margin-top:12px;text-decoration:none;text-align:center" href="#klucz/trening">${d?"Kontynuuj trening":"Zacznij trening"} ▸</a>
  ${fc.length?`<button class="btn ghost block" style="margin-top:8px" data-on="startFc('pk')">Fiszki: wzory odpowiedzi (${kn}/${fc.length} opanowanych) ▸</button>`:""}</section>`;
@@ -1012,7 +1037,7 @@ function vPkTrain(){const L=PK_DRILL||[],n=L.length,d=pkDone(),g=pkGood();
 window.pkGrade=(i,k)=>{const x=PK_DRILL[i];if(!x)return;S.done["pk_"+i]={v:+(k===x.p),at:Date.now()};save();const y=scrollY;render();scrollTo(0,y)};
 window.pkReset=()=>{(PK_DRILL||[]).forEach((x,i)=>{if(S.done["pk_"+i])S.done["pk_"+i]={v:0,r:1,at:Date.now()}});save();render();scrollTo(0,0)};
 function vKardList(){const all=Object.values(BL).flat(),cs=cardsOf("bl_all"),kn=cs.filter(c=>{const r=S.cards[c.id];return r&&r.box>=2}).length;
- let h=`<div class="stack"><h1>Kardynały</h1><p class="muted">Sformułowania i pomyłki, za które CKE nie daje punktu – z kluczy, sprawozdań CKE i typowych „kardynałów”. <s class="blz">Przekreślone</s> – tak nie pisz, <b class="bld">zielone</b> – tak jest dobrze.</p>
+ let h=`<div class="stack"><button class="back" data-on="location.hash='powtorki'">‹ Powtórki</button><h1>Kardynały</h1><p class="muted">Sformułowania i pomyłki, za które CKE nie daje punktu – z kluczy, sprawozdań CKE i typowych „kardynałów”. <s class="blz">Przekreślone</s> – tak nie pisz, <b class="bld">zielone</b> – tak jest dobrze.</p>
  <button class="btn block big" data-on="startFc('bl_all')">Ćwicz wszystkie kardynały (${kn}/${cs.length} opanowanych) ▸</button>`;
  h+=DZIALY.filter(d=>(BL[d.id]||[]).length).map(d=>{const c=cardsOf("bl_"+d.id),k=c.filter(x=>{const r=S.cards[x.id];return r&&r.box>=2}).length;return `<a class="tcard" href="#kardynaly/${d.id}">${ring(c.length?k/c.length:0)}<div class="tx"><h3>${esc(d.name)}</h3><p class="small muted">${BL[d.id].length} ${plural(BL[d.id].length,"kardynał","kardynały","kardynałów")} · ${k}/${c.length} opanowanych</p></div><span aria-hidden="true">›</span></a>`}).join("");
  const ex=all.filter((e,i)=>i%9===0).slice(0,8);if(ex.length)h+=`<section class="panel"><h3 style="margin-bottom:6px">Na rozgrzewkę</h3>${ex.map(blH).join("")}</section>`;
@@ -1026,27 +1051,27 @@ function vKard(did){if(!did)return vKardList();const d=DZIALY.find(x=>x.id===did
 function vNotatki(sub){
  if(sub&&sub.startsWith("bl_"))return vKard(sub.slice(3));
  if(sub){const g=GIM.find(x=>x.id===sub);if(!g)return vNotatki();const [,kn,n]=gimRing(g);
-  return `<button class="back" data-on="location.hash='notatki'">‹ Notatki</button><p class="small muted">${g.id[0]==="p"?"Liceum, zakres podstawowy":"Gimnazjum (III etap)"} · obowiązuje w formule 2015</p><h2>${esc(g.t.replace(/^Liceum \(zakres podstawowy\) – /,""))}</h2><div class="stack" style="margin-top:14px">
+  return `<button class="back" data-on="location.hash='notatki'">‹ Podstawy</button><p class="small muted">${g.id[0]==="p"?"Liceum, zakres podstawowy":"Gimnazjum (III etap)"} · obowiązuje w formule 2015</p><h2>${esc(g.t.replace(/^Liceum \(zakres podstawowy\) – /,""))}</h2><div class="stack" style="margin-top:14px">
   ${n?`<button class="btn block big" data-on="startFc('gim_${g.id}')">Ćwicz fiszki (${kn}/${n} opanowanych) ▸</button>`:""}<div>`+
   g.reqs.map(r=>`<details class="ncard wz"><summary><span>${esc(r.r)}</span></summary><div class="bd"><ul>${r.n.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${r.h?`<p class="hint">👉 ${esc(r.h)}</p>`:""}</div></details>`).join("")+`</div>`+gimTasks(g)+`</div>`}
- const wl=wrongTasks(),fc=errFc().length;
- let h=`<div class="stack"><h1>Notatki</h1><p class="muted">Wiedza do zadań, w których straciłaś punkty, i braki z gimnazjum oraz zakresu podstawowego – w formule 2015 też obowiązują.</p>
- <section class="panel"><h3>Do moich błędów</h3>`;
- if(!wl.length)h+=`<p class="small muted" style="margin-top:6px">Tu pojawi się wiedza do każdego zadania CKE, w którym nie dostaniesz kompletu punktów.</p></section>`;
- else{h+=`<p class="small muted" style="margin:4px 0 10px">${wl.length} ${plural(wl.length,"zadanie","zadania","zadań")} · zadanie znika stąd, gdy zrobisz je na komplet punktów.</p>${fc?`<button class="btn block" data-on="startErrFc()">Fiszki z błędów (${fc}) ▸</button>`:""}</section>`;
-  for(const d of DZIALY){const l=wl.filter(z=>z.dz===d.id);if(!l.length)continue;
-   h+=`<details class="panel" data-k="nb:${d.id}" open><summary style="cursor:pointer"><b>${esc(d.name)}</b> <span class="small muted">· ${l.length}</span></summary>`+l.map(z=>{const r=S.tasks[z.id];return `<details class="ncard wz"><summary><span><span class="small muted" style="display:block;font-weight:600">${esc(z.src)}${r?` · ${r.score}/${z.max} pkt`:""}</span>${esc(z.ask.length>140?z.ask.slice(0,140)+"…":z.ask)}</span></summary><div class="bd">${wzList(CKE_W[z.id])}${wzKey(z)}<a class="chip" style="margin-top:10px;text-decoration:none" href="#zad/${z.id}">Otwórz zadanie ›</a></div></details>`}).join("")+`</details>`}}
  const sec=(lab,arr)=>arr.length?`<div class="dzh"><h3>${lab}</h3></div>`+arr.map(g=>{const [p,kn,n]=gimRing(g);return `<a class="tcard" href="#notatki/${g.id}">${ring(p)}<div class="tx"><h3>${esc(g.t.replace(/^Liceum \(zakres podstawowy\) – /,""))}</h3><p class="small muted">${g.reqs.length} ${plural(g.reqs.length,"wymaganie","wymagania","wymagań")} · ${kn}/${n} fiszek${(g.ck||[]).length+(g.z||[]).length?` · ${(g.ck||[]).length+(g.z||[]).length} zadań`:""}</p></div><span aria-hidden="true">›</span></a>`}).join(""):"";
- if(Object.keys(BL).length)h+=`<a class="tcard" href="#kardynaly"><div class="tx"><h3>⚠️ Kardynały</h3><p class="small muted">Sformułowania, za które CKE nie daje punktu – osobna zakładka</p></div><span aria-hidden="true">›</span></a>`;
+ let h=`<div class="stack"><button class="back" data-on="location.hash='powtorki'">‹ Powtórki</button><h1>Podstawy</h1><p class="muted">Gimnazjum i zakres podstawowy. W formule 2015 też obowiązują.</p>`;
  h+=sec("Gimnazjum (III etap)",GIM.filter(g=>g.id[0]==="g"))+sec("Liceum – zakres podstawowy",GIM.filter(g=>g.id[0]==="p"));
  return h+`</div>`}
-function vBledy(){
+/* wiedza do zadań bez kompletu punktów, po działach */
+function errKnow(wl){if(!wl.length)return "";const fc=errFc().length;
+ let h=`<div class="dzh"><h3>Wiedza do tych zadań</h3></div>${fc?`<button class="btn block ghost" data-on="startErrFc()">Fiszki z błędów (${fc}) ▸</button>`:""}`;
+ for(const d of DZIALY){const l=wl.filter(z=>z.dz===d.id);if(!l.length)continue;
+  h+=`<details class="panel" data-k="nb:${d.id}"><summary style="cursor:pointer"><b>${esc(d.name)}</b> <span class="small muted">· ${l.length}</span></summary>`+l.map(z=>{const r=S.tasks[z.id];return `<details class="ncard wz"><summary><span><span class="small muted" style="display:block;font-weight:600">${esc(z.src)}${r?` · ${r.score}/${z.max} pkt`:""}</span>${esc(z.ask.length>140?z.ask.slice(0,140)+"…":z.ask)}</span></summary><div class="bd">${wzList(CKE_W[z.id])}${wzKey(z)}<a class="chip" style="margin-top:10px;text-decoration:none" href="#zad/${z.id}">Otwórz zadanie ›</a></div></details>`}).join("")+`</details>`}
+ return h}
+function vBledy(){const wl=wrongTasks();
  const qw=quizWrong(),et=errTasks(),today=dayNum();
- let h=`<div class="stack"><h1>Błędy</h1><p class="muted">Pytania z quizu, na które ostatnio odpowiedziałaś źle, i zadania, w których straciłaś punkty. Znikają, gdy odpowiesz poprawnie.</p>`;
- if(!qw.length&&!et.length)return h+`<section class="panel"><p>Pusto – świetnie. Błędy z sesji trafią tutaj automatycznie.</p></section></div>`;
- h+=`<button class="btn block big" data-on="startErr()">Powtórz błędy (${qw.length+et.filter(id=>ZADANIA.find(z=>z.id===id).type==="closed").length}) ▸</button>`;
+ let h=`<div class="stack"><button class="back" data-on="location.hash='powtorki'">‹ Powtórki</button><h1>Moje błędy</h1><p class="muted">Pytania z quizu, na które ostatnio odpowiedziałaś źle, i zadania, w których straciłaś punkty. Znikają, gdy odpowiesz poprawnie.</p>`;
+ if(!qw.length&&!et.length&&!wl.length)return h+`<section class="panel"><p>Pusto – świetnie. Błędy z sesji trafią tutaj automatycznie.</p></section></div>`;
+ if(qw.length||et.length)h+=`<button class="btn block big" data-on="startErr()">Powtórz błędy (${qw.length+et.filter(id=>ZADANIA.find(z=>z.id===id).type==="closed").length}) ▸</button>`;
  if(qw.length)h+=`<section class="panel"><h3>Quiz</h3>${qw.map(x=>`<div class="wl"><p class="small muted">${esc(tName(x.t))}</p><p>${esc(x.q)}</p><p class="small" style="color:var(--ok);font-weight:700;margin-top:4px">✓ ${esc(rightText(x))}</p></div>`).join("")}</section>`;
  if(et.length)h+=`<section class="panel"><h3>Zadania</h3>${et.map(id=>{const z=ZADANIA.find(x=>x.id===id),r=S.tasks[id],v=S.errors[id];return `<a class="wl" style="display:block;text-decoration:none;color:inherit" href="#zad/${id}"><div class="row between"><span style="font-weight:700">${esc(z.src)}</span><span class="chip ${v.due<=today?"bad":""}">${v.due<=today?"do powtórki":"od "+fmt(v.due)}</span></div><p class="small muted">Ostatnio ${r?r.score:0}/${z.max} pkt · ${esc(tName(z.topic))}</p>${noteTxt(id)?`<p class="small" style="margin-top:4px">📝 ${esc(noteTxt(id))}</p>`:""}</a>`}).join("")}</section>`;
+ h+=errKnow(wl);
  return h+`</div>`}
 /* ---------- zakres: wszystkie formuły (domyślnie) albo tylko formuła 2015; zapisywane na koncie ---------- */
 const f15Only=()=>noteTxt("cfg_f15")==="1";
@@ -1062,6 +1087,20 @@ const IMP={};
  const by={};for(const z of ZADANIA)if(z.cke&&!dupHidden(z))(by[z.dz]=by[z.dz]||[]).push(IMP[z.id]);
  for(const d in by){const v=by[d].sort((a,b)=>b-a);IMP["_"+d]=v[Math.floor(v.length/4)]||1}})();
 const impOf=z=>IMP[z.id]||0,isHot=z=>z.cke&&impOf(z)>=(IMP["_"+z.dz]||1)&&impOf(z)>0;
+/* ---------- etapy planu ---------- */
+const ETOF={};
+function etOf(z){if(z.id in ETOF)return ETOF[z.id];const d=dzOf(z),c=ETAPY.filter(e=>d in e.p);let e=c.find(e=>!e.p[d]);
+ if(!e)for(const k of podOf(z)){e=c.find(x=>x.p[d].includes(k));if(e)break}
+ return ETOF[z.id]=(e||c.find(x=>x.def)||c[0]||{}).id||""}
+const etGet=id=>ETAPY.find(e=>e.id===id),etOfPod=(did,pod)=>ETAPY.find(e=>did in e.p&&(!e.p[did]||(pod?e.p[did].includes(pod):1)));
+const etDay=s=>dayNum(new Date(s+"T00:00")),etWhen=e=>fmt(etDay(e.from))+"–"+fmt(etDay(e.to));
+const etNow=()=>{const t=dayNum();return ETAPY.find(e=>t<=etDay(e.to))||null};
+/* średnia liczba punktów na arkusz: matury formuły 2015, termin główny i dodatkowy */
+const PKT={e:{},p:{},n:0};
+(function(){const sh=CKE_SHEETS.filter(x=>formOf(x)==="f15"&&/główny|dodatkowy/.test(x.f)).map(x=>x.key),ok=new Set(sh);PKT.n=sh.length||1;
+ for(const z of ZADANIA)if(z.cke&&ok.has(z.sh)){const e=etOf(z),po=podOf(z);PKT.e[e]=(PKT.e[e]||0)+z.max;for(const k of po){const q=dzOf(z)+"/"+k;PKT.p[q]=(PKT.p[q]||0)+z.max/po.length}}
+ for(const o of [PKT.e,PKT.p])for(const k in o)o[k]/=PKT.n})();
+const pktT=v=>v>=2.5?"ok. "+Math.round(v)+" pkt":v>=.1?"ok. "+(Math.round(v*10)/10).toString().replace(".",",")+" pkt":"rzadko";
 const hotChip=z=>isHot(z)?`<span class="chip gold" title="Temat, który CKE daje na wielu arkuszach">🔁 wraca często</span>`:"";
 /* ---------- losowa powtórka: mix zadań CKE z wybranych działów, najpierw niezrobione i błędne ---------- */
 const MIXK="bio61mix";
@@ -1075,44 +1114,49 @@ const mixRecent=z=>!mixPrio(z)&&dayNum(new Date(mixLast(z)))>dayNum()-MIXREC;
 const okZ=z=>z.cke&&!dupHidden(z)&&!pozaOf(z)&&!((f23Of(z)||{}).s==="nie");
 const mixPool=dz=>ZADANIA.filter(z=>okZ(z)&&inScope(z)&&dz.includes(dzOf(z)));
 /* podpunkty jednego zadania obok siebie i po kolei, zadania w podanej kolejności (pierwszy podpunkt wyznacza miejsce) */
+const etPool=id=>ZADANIA.filter(z=>okZ(z)&&inScope(z)&&etOf(z)===id);
 const mixGroup=pick=>{const g={},o=[];for(const z of pick){if(!g[z.tk]){g[z.tk]=[];o.push(z.tk)}g[z.tk].push(z)}return o.flatMap(k=>g[k].sort((x,y)=>x.n.localeCompare(y.n,"pl",{numeric:true})).map(z=>z.id))};
 window.mixN=n=>{const m=mixGet();m.n=n;mixSet(m);render()};
 window.mixHot=v=>{const m=mixGet();m.hot=v?1:0;mixSet(m);const y=scrollY;render();scrollTo(0,y)};
 window.mixAll=v=>{const m=mixGet();m.dz=v?DZIALY.filter(d=>mixPool([d.id]).length).map(d=>d.id):[];mixSet(m);render()};
 document.addEventListener("change",e=>{const c=e.target.closest("[data-mixdz]");if(c){const m=mixGet(),s=new Set(m.dz||[]);c.checked?s.add(c.dataset.mixdz):s.delete(c.dataset.mixdz);m.dz=[...s];mixSet(m);const y=scrollY;render();scrollTo(0,y);return}
  const n=e.target.closest("[data-mixn]");if(n){const v=Math.max(1,Math.min(300,parseInt(n.value)||50));mixN(v)}});
-window.mixStart=(dz)=>{const c=mixCfg();if(typeof dz==="string"&&dz){const m=mixGet();m.dz=[dz];mixSet(m);c.dz=[dz]}const pool=mixPool(c.dz);if(!pool.length)return;
+window.mixStart=(dz)=>{const c=mixCfg();if(typeof dz==="string"&&dz){const m=mixGet();m.dz=[dz];mixSet(m);c.dz=[dz]}mixRun(mixPool(c.dz),c)};
+window.mixStage=id=>mixRun(etPool(id),mixCfg());
+function mixRun(pool,c){if(!pool.length)return;
  /* 1) niezrobione i błędne (z „ważne najpierw”: tematy wracające najczęściej, z odrobiną losowości), 2) zrobione dobrze dawno, 3) zrobione dobrze w ostatnich dniach */
  let a=shuffle(pool.filter(mixPrio));if(c.hot){const sc=new Map(a.map(z=>[z,impOf(z)+Math.random()*.15]));a.sort((x,y)=>sc.get(y)-sc.get(x))}
  const b=shuffle(pool.filter(z=>!mixPrio(z)&&!mixRecent(z))).sort((x,y)=>mixLast(x)-mixLast(y)),r=shuffle(pool.filter(mixRecent)),pick=a.concat(b,r).slice(0,c.n);
- const m=mixGet();m.run={ids:mixGroup(shuffle(pick)),i:0,at:Date.now()};mixSet(m);location.hash="mix/0"};
+ const m=mixGet();m.run={ids:mixGroup(shuffle(pick)),i:0,at:Date.now()};mixSet(m);location.hash="mix/0"}
 /* ---------- powtórka dnia: kilka zadań z działów, które już w dużej części przerobiłaś ---------- */
 const DAYN=8;
-const dzStat=did=>{const l=ZADANIA.filter(z=>okZ(z)&&inScope(z)&&dzOf(z)===did),d=l.filter(isDone).length;return {l,d,p:l.length?d/l.length:0}};
-const dayDz=()=>DZIALY.filter(d=>dzStat(d.id).p>=.4).map(d=>d.id);
+const etStat=id=>{const l=etPool(id),d=l.filter(isDone).length;return {l,d,p:l.length?d/l.length:0}};
+const dayDz=()=>ETAPY.filter(e=>etStat(e.id).p>=.4).map(e=>e.id);
 function dayRun(){const m=mixGet(),today=dayNum();if(m.day&&m.day.d===today)return m.day;
  const dz=dayDz();if(!dz.length)return null;
- const pool=ZADANIA.filter(z=>okZ(z)&&inScope(z)&&dz.includes(dzOf(z))&&(isDone(z)||recOf(z)));
+ const pool=ZADANIA.filter(z=>okZ(z)&&inScope(z)&&dz.includes(etOf(z))&&(isDone(z)||recOf(z)));
  /* najpierw błędne, których termin powtórki minął, potem zrobione dobrze najdawniej, potem pozostałe błędne */
  const due=shuffle(pool.filter(z=>S.errors[z.id]&&S.errors[z.id].due<=today)),old=shuffle(pool.filter(z=>!mixPrio(z)&&!mixRecent(z))).sort((x,y)=>mixLast(x)-mixLast(y)),wr=shuffle(pool.filter(z=>mixPrio(z)&&!(S.errors[z.id]&&S.errors[z.id].due<=today)&&dayNum(new Date(mixLast(z)))<today));
  const pick=[...new Set(due.concat(old,wr))].slice(0,DAYN);if(!pick.length)return null;
  m.day={ids:mixGroup(shuffle(pick)),i:0,at:Date.now(),d:today,dz};mixSet(m);return m.day}
-function dayPanel(){const r=dayRun();if(!r)return "";const L=r.ids.length,fin=r.i>=L,nm=r.dz.map(d=>(DZIALY.find(x=>x.id===d)||{}).name||"").join(", ");
+function dayPanel(){const r=dayRun();if(!r)return "";const L=r.ids.length,fin=r.i>=L,nm=r.dz.map(d=>(etGet(d)||DZIALY.find(x=>x.id===d)||{}).name||"").join("; ");
  return `<section class="panel"><div class="row between"><h3>🔄 Powtórka dnia</h3><span class="chip${fin?" ok":""}">${Math.min(r.i,L)}/${L}</span></div><p class="small muted" style="margin-top:4px">${L} ${plural(L,"zadanie","zadania","zadań")} z działów, które już przerobiłaś (${esc(nm)}), żeby ich nie zapomnieć. Najpierw te, w których były błędy.</p>
  <a class="btn block${fin?" ghost":""}" style="margin-top:10px" href="#dzien/${fin?L:r.i}">${fin?"Zrobione na dziś ✓":r.i?"Kontynuuj ›":"Zacznij ›"}</a></section>`}
 /* ---------- tempo: ile zadań dziennie, żeby zdążyć przed arkuszami na czas ---------- */
 const ARK_START=DZIALY.find(d=>d.id==="d8").from;
-function pace(){const today=dayNum(),end=dayNum(new Date(ARK_START+"T00:00")),dz=DZIALY.filter(d=>d.id!=="d8");
- let tot=0,done=0,exp=0,dToday=0;
- for(const d of dz){const st=dzStat(d.id),f=dayNum(new Date(d.from+"T00:00")),t=dayNum(new Date(d.to+"T00:00"))+1;tot+=st.l.length;done+=st.d;exp+=st.l.length*Math.max(0,Math.min(1,(today-f)/(t-f)));dToday+=st.l.filter(z=>isDone(z)&&dayNum(new Date(mixLast(z)))===today).length}
- const left=Math.max(1,end-today),rem=tot-done,per=Math.ceil((rem+dToday)/(left))||0,planPer=tot/Math.max(1,end-dayNum(new Date(DZIALY[0].from+"T00:00")));
- const cur=[...dz].reverse().find(d=>dzStat(d.id).d>0)||dz[0],/* dział, w którym jesteś = najdalszy z czymkolwiek przerobionym */planDz=dz.find(d=>today<=dayNum(new Date(d.to+"T00:00")))||dz[dz.length-1];
- return {tot,done,rem,left,per,dToday,diffDays:Math.round((done-exp)/planPer),cur,planDz}}
-function pacePanel(){const p=pace();if(!p.tot)return "";const pct=Math.min(100,Math.round(p.dToday/Math.max(1,p.per)*100)),dd=p.diffDays;
- return `<section class="panel"><div class="row between"><h3>📅 Tempo do matury</h3><span class="chip ${dd>=0?"ok":Math.abs(dd)<=7?"gold":"bad"}">${dd>=0?(dd?`${dd} ${plural(dd,"dzień","dni","dni")} przed planem`:"zgodnie z planem"):`${-dd} ${plural(-dd,"dzień","dni","dni")} za planem`}</span></div>
- <p style="margin-top:6px"><b style="font-size:1.4rem">${p.dToday}/${p.per}</b> <span class="muted">zadań dziś</span></p><div class="meter" style="margin-top:6px"><i style="width:${pct}%"></i></div>
- <p class="small muted" style="margin-top:8px">Zostało ${p.rem} z ${p.tot} zadań ${f15Only()?"z formuły 2015":"(wszystkie formuły)"} i ${p.left} ${plural(p.left,"dzień","dni","dni")} do arkuszy na czas (${fmt(dayNum(new Date(ARK_START+"T00:00")))}). Liczą się zadania odhaczone jako przerobione.${p.cur&&p.planDz&&p.cur.id!==p.planDz.id?` Według planu teraz: <b>${esc(p.planDz.name)}</b>, u Ciebie: <b>${esc(p.cur.name)}</b>.`:""}</p>
- <div class="row" style="margin-top:8px">${p.cur?`<a class="chip" style="text-decoration:none" href="#dz/${p.cur.id}">Zadania: ${esc(p.cur.name)} ›</a>`:""}<button class="chip" data-on="setF15(${f15Only()?0:1})">${f15Only()?"Licz wszystkie formuły":"Licz tylko formułę 2015"}</button></div></section>`}
+function pace(){const today=dayNum(),end=etDay(ARK_START);let tot=0,done=0,exp=0,dToday=0;
+ for(const e of ETAPY){const st=etStat(e.id),f=etDay(e.from),t=etDay(e.to)+1;tot+=st.l.length;done+=st.d;exp+=st.l.length*Math.max(0,Math.min(1,(today-f)/(t-f)));dToday+=st.l.filter(z=>isDone(z)&&dayNum(new Date(mixLast(z)))===today).length}
+ const left=Math.max(1,end-today),rem=tot-done,per=Math.ceil((rem+dToday)/left)||0,planPer=tot/Math.max(1,end-etDay(ETAPY[0].from));
+ return {tot,done,rem,left,per,dToday,diffDays:Math.round((done-exp)/planPer)}}
+/* „Dziś”: bieżący etap planu i tempo w jednej karcie */
+function planPanel(){const e=etNow(),p=pace();if(!p.tot)return "";
+ if(!e)return `<section class="panel"><p class="small muted">Teraz w planie</p><h3>Arkusze na czas</h3><a class="btn block" style="margin-top:10px" href="#arkusze">Wybierz arkusz ›</a></section>`;
+ const st=etStat(e.id),dd=p.diffDays,pct=Math.min(100,Math.round(p.dToday/Math.max(1,p.per)*100)),nt=TEMATY.find(t=>t.dzial in e.p&&!S.read[t.id]);
+ return `<section class="panel"><div class="row between"><p class="small muted">Teraz w planie · do ${fmt(etDay(e.to))}</p><span class="chip ${dd>=0?"ok":dd>=-7?"gold":"bad"}">${dd>0?`${dd} ${plural(dd,"dzień","dni","dni")} przed planem`:dd===0?"zgodnie z planem":`${-dd} ${plural(-dd,"dzień","dni","dni")} za planem`}</span></div>
+ <h3 style="margin-top:6px">${esc(e.name)}</h3><p class="small muted" style="margin-top:2px">${st.d}/${st.l.length} zadań z etapu${nt?` · następny temat: ${esc(nt.name)}`:""}</p>
+ <p style="margin-top:10px"><b style="font-size:1.4rem">${p.dToday}/${p.per}</b> <span class="muted">zadań dziś</span></p><div class="meter" style="margin-top:4px"><i style="width:${pct}%"></i></div>
+ <a class="btn block" style="margin-top:12px" href="#etap/${e.id}">Otwórz etap ›</a>
+ <details style="margin-top:10px" data-k="tempo"><summary class="small muted" style="cursor:pointer">Skąd ta liczba?</summary><p class="small muted" style="margin-top:6px">Zostało ${p.rem} z ${p.tot} zadań ${f15Only()?"z formuły 2015":"(wszystkie formuły)"} i ${p.left} ${plural(p.left,"dzień","dni","dni")} do arkuszy na czas (${fmt(etDay(ARK_START))}). Liczą się zadania odhaczone jako przerobione.</p><button class="chip" style="margin-top:8px" data-on="setF15(${f15Only()?0:1})">${f15Only()?"Licz wszystkie formuły":"Licz tylko formułę 2015"}</button></details></section>`}
 /* ---------- wspólny ekran zadania dla losowej powtórki (mix) i powtórki dnia (dzien) ---------- */
 const slotOf=s=>s==="day"?{key:"day",hash:"dzien",get:()=>dayRun()}:{key:"run",hash:"mix",get:()=>mixGet().run};
 window.mixScore=(slot,i,n)=>{const so=slotOf(slot),m=mixGet(),run=m[so.key],id=run&&run.ids[i];if(!id)return;setScore(id,n);S.done[id]={v:1,at:Date.now()};save();run.i=Math.max(run.i,i+1);mixSet(m);location.hash=so.hash+"/"+(i+1)};
@@ -1120,7 +1164,7 @@ window.mixEnd=()=>{const m=mixGet();delete m.run;mixSet(m);location.hash="mix"};
 function vMixSetup(){const c=mixCfg(),run=mixGet().run,pool=mixPool(c.dz),pr=pool.filter(mixPrio).length,rc=pool.filter(mixRecent).length,take=Math.min(c.n,pool.length);
  const ds=DZIALY.map(d=>{const l=mixPool([d.id]);return {d,l,p:l.filter(mixPrio).length,h:l.filter(z=>mixPrio(z)&&isHot(z)).length}}).filter(x=>x.l.length);
  const hid=ZADANIA.filter(z=>okZ(z)&&!inScope(z)&&c.dz.includes(dzOf(z))).length;
- let h=`<button class="back" data-on="location.hash='tematy'">‹ Tematy</button><h1>Losowa powtórka</h1><p class="muted">Mix zadań maturalnych CKE z wybranych działów, ze wskazówkami i odpowiedzią z klucza. Najpierw losują się zadania jeszcze niezrobione i te, w których straciłaś punkty.</p><div class="stack" style="margin-top:14px">`;
+ let h=`<button class="back" data-on="location.hash='powtorki'">‹ Powtórki</button><h1>Losowa powtórka</h1><p class="muted">Mix zadań maturalnych CKE z wybranych działów, ze wskazówkami i odpowiedzią z klucza. Najpierw losują się zadania jeszcze niezrobione i te, w których straciłaś punkty.</p><div class="stack" style="margin-top:14px">`;
  if(run&&run.i<run.ids.length)h+=`<a class="btn block" href="#mix/${run.i}">Wróć do przerwanej powtórki (${run.i}/${run.ids.length}) ›</a>`;
  h+=`<section class="panel"><h3>Ile zadań?</h3><div class="seg" role="group" aria-label="Liczba zadań" style="margin-top:10px">${[10,20,30,50].map(n=>`<button aria-pressed="${n===c.n}" data-on="mixN(${n})">${n}</button>`).join("")}</div>
  <label class="small muted" style="display:flex;align-items:center;gap:8px;margin-top:10px">Inna liczba: <input type="number" min="1" max="300" inputmode="numeric" data-mixn value="${c.n}" style="width:90px;border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit;background:var(--bg);color:var(--ink)"></label></section>
@@ -1132,12 +1176,12 @@ function vMixSetup(){const c=mixCfg(),run=mixGet().run,pool=mixPool(c.dz),pr=poo
  return h+`</div>`}
 function vMix(ix,slot){const so=slotOf(slot),run=so.get();
  if(so.key==="run"&&(ix===undefined||ix===""||!run))return vMixSetup();
- if(!run)return `<div class="stack"><button class="back" data-on="location.hash='dzis'">‹ Dziś</button><h1>Powtórka dnia</h1><section class="panel"><p>Powtórka dnia pojawi się, gdy przerobisz co najmniej 40% zadań z jakiegoś działu.</p></section></div>`;
+ if(!run)return `<div class="stack"><button class="back" data-on="location.hash='dzis'">‹ Dziś</button><h1>Powtórka dnia</h1><section class="panel"><p>Powtórka dnia pojawi się, gdy przerobisz co najmniej 40% zadań z jakiegoś etapu planu.</p></section></div>`;
  const i=Math.max(0,Math.min(+ix||0,run.ids.length)),L=run.ids.length,H=so.hash;
  if(i>=L){const zs=run.ids.map(id=>ZADANIA.find(z=>z.id===id)).filter(Boolean),rated=zs.filter(z=>S.tasks[z.id]&&S.tasks[z.id].at>=run.at);
   const got=rated.reduce((s,z)=>s+S.tasks[z.id].score,0),pts=rated.reduce((s,z)=>s+z.max,0),bad=rated.filter(z=>S.tasks[z.id].score<z.max);
   return `<div class="stack"><h1>${so.key==="day"?"Powtórka dnia zrobiona":"Koniec powtórki"}</h1><section class="panel"><p class="sumbig">${got}/${pts}</p><p class="muted">pkt · ocenione ${rated.length} z ${L} ${plural(L,"zadania","zadań","zadań")}</p></section>
-  ${bad.length?`<section class="panel"><h3>Do poprawy (${bad.length})</h3><p class="small muted">Trafiły do zakładki Błędy i przy następnej powtórce wylosują się w pierwszej kolejności.</p>${bad.map(z=>`<a class="wl" style="display:block;text-decoration:none;color:inherit" href="#${H}/${run.ids.indexOf(z.id)}"><div class="row between"><b>${esc(z.src)}</b><span class="chip bad">${S.tasks[z.id].score}/${z.max}</span></div></a>`).join("")}</section>`:""}
+  ${bad.length?`<section class="panel"><h3>Do poprawy (${bad.length})</h3><p class="small muted">Trafiły do „Moich błędów” (Powtórki) i przy następnej powtórce wylosują się w pierwszej kolejności.</p>${bad.map(z=>`<a class="wl" style="display:block;text-decoration:none;color:inherit" href="#${H}/${run.ids.indexOf(z.id)}"><div class="row between"><b>${esc(z.src)}</b><span class="chip bad">${S.tasks[z.id].score}/${z.max}</span></div></a>`).join("")}</section>`:""}
   ${so.key==="day"?`<a class="btn block big" href="#dzis">Wróć do ekranu Dziś</a>`:`<button class="btn block big" data-on="mixEnd()">Nowa powtórka ▸</button>`}</div>`}
  const z=ZADANIA.find(x=>x.id===run.ids[i]);if(!z)return so.key==="day"?vDzis():vMixSetup();
  const sh=SHEET(z.sh),t=CKE_T[z.tk],prev=ZADANIA.find(x=>x.id===run.ids[i-1]),same=prev&&prev.tk===z.tk,r=recOf(z),w=CKE_W[z.id],me=S.tasks[z.id]&&S.tasks[z.id].at>=run.at?S.tasks[z.id]:null;
@@ -1275,7 +1319,7 @@ window.startQuiz=scope=>{const [k,id]=scope.split(":");const tids=k==="t"?[id]:T
  begin(pool,"Quiz: "+(k==="t"?tName(id):(DZIALY.find(d=>d.id===id)||{}).name))};
 function vQuizDz(did){const d=DZIALY.find(x=>x.id===did);if(!d||!d.ready)return vTematy();
  const tids=TEMATY.filter(t=>t.dzial===did).map(t=>t.id);
- return `<button class="back" data-on="location.hash='tematy'">‹ Tematy</button><p class="small muted">Quiz z całego działu</p><h2>${esc(d.name)}</h2><p class="small muted" style="margin:6px 0 14px">Tematy: ${tids.map(tName).map(esc).join(", ")}</p>${quizPanel(tids,"d:"+did)}`}
+ return `<button class="back" data-on="location.hash='etap/${(etOfPod(did)||{}).id}'">‹ Etap</button><p class="small muted">Quiz z całego działu</p><h2>${esc(d.name)}</h2><p class="small muted" style="margin:6px 0 14px">Tematy: ${tids.map(tName).map(esc).join(", ")}</p>${quizPanel(tids,"d:"+did)}`}
 
 /* ---------- moje notatki do zadań ---------- */
 const noteTxt=id=>(S.notes[id]&&S.notes[id].t)||"";
@@ -1317,17 +1361,20 @@ function render(){
  else if(p[0]==="zad"){html=vZad(p[1]);v="tematy"}
  else if(p[0]==="sesja"){html=vSesja();v=""}
  else if(p[0]==="tematy"){html=vTematy();v="tematy"}
+ else if(p[0]==="etap"){html=vEtap(p[1]);v="tematy"}
+ else if(p[0]==="arkusze"){html=vArkusze();v="arkusze"}
+ else if(p[0]==="powtorki"){html=vPowtorki();v="powtorki"}
  else if(p[0]==="quiz"){html=vQuizDz(p[1]);v="tematy"}
  else if(p[0]==="dz"){html=vDz(p[1],p[2]);v="tematy"}
- else if(p[0]==="ark"){html=vArk(p[1]);v="tematy"}
- else if(p[0]==="mix"){html=vMix(p[1]);v="tematy"}
+ else if(p[0]==="ark"){html=vArk(p[1]);v="arkusze"}
+ else if(p[0]==="mix"){html=vMix(p[1]);v="powtorki"}
  else if(p[0]==="dzien"){html=vMix(p[1],"day");v="dzis"}
  else if(p[0]==="postepy"){html=vPostepy();v="postepy"}
- else if(p[0]==="bledy"){html=vBledy();v="bledy"}
- else if(p[0]==="wiedza"){html=vWiedza(p[1]);v="wiedza"}
- else if(p[0]==="notatki"){html=vNotatki(p[1]);v="notatki"}
- else if(p[0]==="kardynaly"){html=vKard(p[1]);v="kardynaly"}
- else if(p[0]==="klucz"){html=vKlucz(p[1]);v="klucz"}
+ else if(p[0]==="bledy"){html=vBledy();v="powtorki"}
+ else if(p[0]==="wiedza"){html=vWiedza(p[1]);v="powtorki"}
+ else if(p[0]==="notatki"){html=vNotatki(p[1]);v="powtorki"}
+ else if(p[0]==="kardynaly"){html=vKard(p[1]);v="powtorki"}
+ else if(p[0]==="klucz"){html=vKlucz(p[1]);v="powtorki"}
  else html=vDzis();
  $("#app").innerHTML=html;openRestore();
  document.querySelectorAll("nav.tabs a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
@@ -1396,8 +1443,8 @@ document.addEventListener("click",e=>{const sm=e.target.closest("summary");if(!s
  an.onfinish=()=>{d._an=null;d.style.overflow="";if(!opening)d.open=false};an.oncancel=()=>{d._an=null;d.style.overflow=""}});
 window.addEventListener("hashchange",e=>{closeVid();const o=decodeURIComponent((new URL(e.oldURL).hash||"#dzis").slice(1)),n=decodeURIComponent((location.hash||"#dzis").slice(1));
  SCR[o]=window.scrollY;if(n.startsWith("zad/")&&!o.startsWith("zad/"))zFrom=o;if(!n.startsWith("zad/"))rv=null;render();
- const tc=n==="tematy"&&o.startsWith("t/")&&document.getElementById("tc-"+o.split("/")[1]);
- if(tc)tc.scrollIntoView({block:"center"});else if(!n.startsWith("sesja"))window.scrollTo(0,o.startsWith("zad/")&&!n.startsWith("zad/")?SCR[n]||0:0)});
+ const tc=n.startsWith("etap/")&&o.startsWith("t/")?document.getElementById("tc-"+o.split("/")[1]):n==="tematy"&&o.startsWith("etap/")?document.getElementById("et-"+o.split("/")[1]):null,bk=n.startsWith("etap/")&&o.startsWith("dz/");
+ if(tc)tc.scrollIntoView({block:"center"});else if(!n.startsWith("sesja"))window.scrollTo(0,bk||(o.startsWith("zad/")&&!n.startsWith("zad/"))?SCR[n]||0:0)});
 document.addEventListener("click",e=>{const el=e.target.closest("[data-on]");if(!el||el.disabled)return;const c=el.getAttribute("data-on");let m;
  if((m=c.match(/^location\.hash='(.*)'$/))){location.hash=m[1];return}
  if((m=c.match(/^(\w+)\((.*)\)$/))){const args=m[2]?m[2].split(",").map(x=>{x=x.trim();return /^'.*'$/.test(x)?x.slice(1,-1):Number(x)}):[];const f=window[m[1]];if(typeof f==="function")f(...args)}});
